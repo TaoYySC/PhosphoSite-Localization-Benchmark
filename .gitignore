@@ -27,7 +27,9 @@ Thumbs.db
 
 /generator.tsv
 /inputs.tsv
-/data/
+/data/**
+!/data/
+!/data/README.md
 /results/
 /tools/
 /Figure1_Individual_Plots/

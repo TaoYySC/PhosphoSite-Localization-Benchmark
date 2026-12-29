@@ -32,7 +32,7 @@ K = 'psm_id'
 
 
 def load_kernel():
-    source = (Path(__file__).resolve().parent / 'figure4_prediction_kernel.py').read_text()
+    source = (Path(__file__).resolve().parent / 'integration_prediction_kernel.py').read_text()
     module = ast.parse(source)
     # Reuse the archived scientific computations without executing its output-writing driver.
     kernel = {'S': DEV, 'np': np}
@@ -162,8 +162,8 @@ def main():
         print(dataset, '64 reference PSMs match all archived P features', flush=True)
     del payload, archived, predictions, matrices
 
-    sys.path.insert(0, str(CODE / "pipelines/figure5/validation"))
-    from pipelines.figure5.validation.recover_external_features import xml_records
+    sys.path.insert(0, str(CODE / "pipelines/external_evaluation/validation"))
+    from pipelines.external_evaluation.validation.recover_external_features import xml_records
     availability = pd.read_table(FINAL / 'dataset_availability_audit.tsv').fillna('')
     spectra = pd.read_table(FINAL / 'external_feature_audit.tsv')
     meta = pd.read_parquet(FIG1 / 'input_psms.parquet').merge(spectra[[K, 'spectrum_source']], on=K)

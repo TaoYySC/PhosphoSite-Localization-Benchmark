@@ -1,0 +1,3 @@
+encoded	AAAsYAA
+plain	AAAS[Phospho (STY)]AA
+hash	AAAS#AA

@@ -1,0 +1,51 @@
+methods:
+  - name: PhosphoRS
+    principle: Binomial probability
+    implementation: original_software
+    paper: https://doi.org/10.1021/pr200611n
+    resource: https://ms.imp.ac.at/phosphors.html
+  - name: AScorePro
+    principle: Binomial scoring
+    implementation: original_software_with_benchmark_patch
+    paper: https://doi.org/10.1038/s41592-022-01638-5
+    resource: https://github.com/gygilab/MPToolkit
+  - name: PTMProphet
+    principle: Bayesian probability
+    implementation: original_software
+    paper: https://doi.org/10.1021/acs.jproteome.9b00205
+    resource: http://www.tppms.org/tools/ptm/
+  - name: LuciPHOr2
+    principle: Likelihood ratio
+    implementation: original_software
+    paper: https://doi.org/10.1093/bioinformatics/btu788
+    resource: https://luciphor2.sourceforge.net/
+  - name: MaxQuant
+    principle: Andromeda scoring
+    implementation: headless_andromeda_rebuild
+    paper: https://doi.org/10.1021/pr101065j
+    resource: https://www.maxquant.org/
+  - name: DeepFLR
+    principle: Predicted spectral similarity
+    implementation: official_checkpoint_with_project_adapter
+    paper: https://doi.org/10.1038/s41467-023-38035-1
+    resource: https://github.com/lmsac/DeepFLR
+  - name: DeepMS2-phospho
+    principle: Spectral dot product
+    implementation: original_software_with_project_adapter
+    paper: https://doi.org/10.1021/acs.jproteome.0c00580
+    resource: https://github.com/lmsac/DeepMS2-phospho
+  - name: DeepRescore2
+    principle: Evidence integration
+    implementation: reproduced_formula_frozen_pretrained
+    paper: https://doi.org/10.1016/j.mcpro.2023.100707
+    resource: https://github.com/bzhanglab/DeepRescore2
+  - name: PhosSight
+    principle: Evidence integration
+    implementation: official_components_frozen
+    paper: https://doi.org/10.1002/advs.75856
+    resource: https://github.com/YiCITI/PhosSight
+  - name: Prosit-PTM
+    principle: Feature-based rescoring
+    implementation: paper_native_oktoberfest_snapshot
+    paper: https://doi.org/10.1038/s41592-026-03392-4
+    resource: https://github.com/wilhelm-lab/oktoberfest

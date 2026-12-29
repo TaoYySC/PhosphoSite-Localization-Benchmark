@@ -1,3 +1,7 @@
+# Derived from DeepMS2-phospho code/scripts/ions_to_msp_lossST_budding.R
+# Copyright (c) 2020 LMSAC
+# Licensed under the GNU General Public License version 2. See COPYING.
+
 lossRatio = 50
 budding = 100
 

@@ -1,0 +1,14 @@
+strict_localization:
+  correct_when: unique top candidate matches the reference site
+  ties: remain in the denominator and count as incorrect
+  strategies:
+    - Original
+    - T
+    - P
+    - TP
+  primary_groups:
+    G2: partial diagnostic evidence
+    G3: stronger diagnostic evidence
+  primary_datasets:
+    - PXD000138
+    - PXD031171

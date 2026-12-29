@@ -278,7 +278,7 @@ def dataset_items(code: Path) -> list[Item]:
         ]
     )
 
-    yaml_dir = code / "pipelines/prepare_data/synthetic_dda/datasets"
+    yaml_dir = code / "configs/datasets"
     for accession, archive in SYNTHETIC_ARCHIVES.items():
         for run in parse_yaml_runs(yaml_dir / f"{accession}.yaml"):
             raw_file = run["raw_file"]
@@ -455,7 +455,7 @@ def public_source_items(code: Path) -> list[Item]:
             "https://ndownloader.figshare.com/files/16435526",
         ),
     ]
-    yaml_dir = code / "pipelines/prepare_data/synthetic_dda/datasets"
+    yaml_dir = code / "configs/datasets"
     archive_032908 = f"{PRIDE}/2022/10/PXD032908"
     for run in parse_yaml_runs(yaml_dir / "PXD000759.yaml"):
         pin = f"PXD000759.{run['run_id']}.pin"

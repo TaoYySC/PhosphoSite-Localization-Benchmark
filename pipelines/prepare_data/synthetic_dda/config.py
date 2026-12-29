@@ -21,7 +21,7 @@ import yaml
 from pipelines.prepare_data.synthetic_dda import EIGHT_DATASETS
 
 ROOT = DATA
-DATASETS_DIR = Path(__file__).resolve().parent / "datasets"
+DATASETS_DIR = CODE / "configs" / "datasets"
 
 
 def load_dataset(accession: str, root: Path | None = None) -> dict[str, Any]:

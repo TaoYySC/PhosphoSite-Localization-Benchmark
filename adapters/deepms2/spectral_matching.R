@@ -1,3 +1,7 @@
+# Derived from DeepMS2-phospho code/scripts/spectral_matching.R
+# Copyright (c) 2020 LMSAC
+# Licensed under the GNU General Public License version 2. See COPYING.
+
 psmFile = list.files(pattern = 'psm.csv')[1] #'{PATH_PSM_FILE}'
 referencePath = 'msp' # {PATH_TO_MSP}'
 spectraPath = 'mgf' # {PATH_TO_MGF}'

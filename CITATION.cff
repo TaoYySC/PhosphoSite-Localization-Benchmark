@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+title: Phosphosite Localization Benchmark
+message: If you use this software, please cite the accompanying manuscript. A paper citation and DOI will be added after publication.
+type: software
+authors:
+  - alias: TaoYySC
+repository-code: https://github.com/TaoYySC/PhosphoSite-Localization-Benchmark
+license: MIT
+license-url: https://github.com/TaoYySC/PhosphoSite-Localization-Benchmark/blob/master/LICENSE

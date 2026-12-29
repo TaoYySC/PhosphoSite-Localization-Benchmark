@@ -1,3 +1,7 @@
+# Derived from DeepMS2-phospho code/scripts/generate_phosphopeptides.R
+# Copyright (c) 2020 LMSAC
+# Licensed under the GNU General Public License version 2. See COPYING.
+
 library(readr)
 psm.file = list.files(pattern = '\\.psm\\.csv$')[1]
 psm = read_csv(psm.file)
