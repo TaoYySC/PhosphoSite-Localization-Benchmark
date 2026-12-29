@@ -27,7 +27,7 @@ def run_number(path: Path) -> int:
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--root", type=Path, default=Path.cwd())
+    parser.add_argument("--root", type=Path, default=DATA)
     args = parser.parse_args()
     root = args.root.resolve()
     unified = root / "results/PXD000138/formal/unified_search"

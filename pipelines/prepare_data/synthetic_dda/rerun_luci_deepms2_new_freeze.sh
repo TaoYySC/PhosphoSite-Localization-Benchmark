@@ -56,7 +56,7 @@ for dataset in "${DATASETS[@]}"; do
     --dataset "$dataset" --variant full --output-root "$RESULT_ROOT" \
     2>&1 | tee -a "$LOG"
   log "LuciPHOr2 run $dataset"
-  docker run --rm --memory=20g -v "$ROOT:$ROOT" -w "$ROOT" "$JAVA_IMAGE" \
+  docker run --rm --user "$(id -u):$(id -g)" --memory=20g -v "$ROOT:$ROOT" -w "$ROOT" "$JAVA_IMAGE" \
     java -Xmx16g -jar "$LUCIPHOR_JAR" "$work/luciphor2.cfg" \
     2>&1 | tee -a "$LOG_ROOT/luciphor_run_${dataset}_newfreeze.log" | tee -a "$LOG"
   log "LuciPHOr2 normalize $dataset"

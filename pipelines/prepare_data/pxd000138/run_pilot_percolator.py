@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import os
 import subprocess
 from pathlib import Path
 
@@ -49,6 +50,8 @@ def run_percolator(unified: Path, pin_path: Path, output_dir: Path) -> dict[str,
         "docker",
         "run",
         "--rm",
+        "-u",
+        f"{os.getuid()}:{os.getgid()}",
         "-v",
         f"{unified}:/work",
         IMAGE,

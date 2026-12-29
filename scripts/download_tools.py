@@ -78,7 +78,7 @@ def catalog(only: str) -> list[Item]:
         Item("code", "PhosSight", "tools/PhosSight", github_archive("YiCITI/PhosSight", "9e58d1a7c9aa8a832a00ed041c7a238caa628f03"), "archive", "9e58d1a7c9aa8a832a00ed041c7a238caa628f03", "strip"),
         Item("code", "DeepDIA", "tools/DeepDIA", github_archive("lmsac/DeepDIA", "c5ad2aa50218fcdfd1d441714702e605fdb00bb3"), "archive", "c5ad2aa50218fcdfd1d441714702e605fdb00bb3", "strip"),
         Item("code", "DeepMS2-phospho", "tools/DeepMS2-phospho", github_archive("lmsac/DeepMS2-phospho", "8556f0f79418d2fc3728cd0679b4f52e38d24a21"), "archive", "8556f0f79418d2fc3728cd0679b4f52e38d24a21", "strip"),
-        Item("code", "pDeep2", "tools/pDeep2_native", "https://github.com/pFindStudio/pDeep/archive/refs/heads/master.tar.gz", "archive", "", "pdeep2"),
+        Item("code", "pDeep2", "tools/pDeep2_native", github_archive("pFindStudio/pDeep", "6b40caebefd27498cb8473a8abb59a653b359e7a"), "archive", "6b40caebefd27498cb8473a8abb59a653b359e7a", "pdeep2"),
         Item("code", "Oktoberfest", "tools/oktoberfest_paper_3e0ddcc", github_archive("wilhelm-lab/oktoberfest", "3e0ddcc58289dfc1addbf40dbf639569b3afece1"), "archive", "3e0ddcc58289dfc1addbf40dbf639569b3afece1", "strip"),
         Item("code", "MPToolkit", "tools/MPToolkit", github_archive("gygilab/MPToolkit", "d0991bc8837485500126ad963c61f868e180820d"), "archive", "d0991bc8837485500126ad963c61f868e180820d", "strip"),
         Item("code", "Philosopher", "tools/philosopher", github_archive("Nesvilab/philosopher", "40679550080261102e28d91cab37b7e461640287"), "archive", "40679550080261102e28d91cab37b7e461640287", "strip"),

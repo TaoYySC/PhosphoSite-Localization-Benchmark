@@ -176,7 +176,7 @@ def is_true(value: object) -> bool:
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--root", type=Path, default=Path.cwd())
+    parser.add_argument("--root", type=Path, default=DATA)
     args = parser.parse_args()
     root = args.root.resolve()
     formal_root = root / "results/PXD000138/formal"

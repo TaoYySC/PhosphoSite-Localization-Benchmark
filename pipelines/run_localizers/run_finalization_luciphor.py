@@ -12,7 +12,7 @@ if str(_CODE) not in sys.path:
     sys.path.insert(0, str(_CODE))
 from phosloc.paths import CODE, DATA
 
-import argparse,json,re,subprocess,sys
+import argparse,json,os,re,subprocess,sys
 from pathlib import Path
 from collections import defaultdict
 from lxml import etree as E
@@ -100,7 +100,7 @@ for key,value in values.items():template=re.sub(r'^'+key+r'\s*=.*$',key+' = '+va
 template=re.sub(r'^FIXED_MOD\s*=.*$','',template,flags=re.M)
 template+='\nVAR_MOD = C 57.021464\nVAR_MOD = K 8.014199\nVAR_MOD = R 10.008269\n'
 cfg=a.output_root/'luciphor2.cfg';cfg.write_text(template)
-command=['docker','run','--rm','--cpus=4','-u','1006:1001','-v',str(ROOT)+':/work','-v',str(ROOT)+':'+str(ROOT),
+command=['docker','run','--rm','--cpus=4','-u',f'{os.getuid()}:{os.getgid()}','-v',str(ROOT)+':/work','-v',str(ROOT)+':'+str(ROOT),
     '-w',str(a.output_root),'eclipse-temurin:8-jre','java','-Xmx8g','-jar','/work/tools/luciphor2/luciphor2_1.jar',str(cfg)]
 with (a.output_root/'run.log').open('w') as f:subprocess.run(command,cwd=ROOT,stdout=f,stderr=subprocess.STDOUT,check=True)
 native=read_tsv(a.output_root/'native_results.tsv');lookup={f"{r['run_id']}.{r['native_scan']}.{r['native_scan']}.{r['charge']}":r for r in selected}

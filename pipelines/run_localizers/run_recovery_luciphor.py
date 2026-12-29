@@ -13,6 +13,7 @@ if str(_CODE) not in sys.path:
 from phosloc.paths import CODE, DATA
 
 import json
+import os
 import subprocess
 import sys
 import time
@@ -66,7 +67,7 @@ config=work/"luciphor2.cfg";config.write_text(template)
 start=time.monotonic()
 inside="/work/"+str(config.relative_to(ROOT))
 with (work/"run.log").open("w") as f:
-    subprocess.run(["docker","run","--rm","-u","1006:1001","-v",str(ROOT)+":/work","-v",str(ROOT)+":"+str(ROOT),
+    subprocess.run(["docker","run","--rm","-u",f"{os.getuid()}:{os.getgid()}","-v",str(ROOT)+":/work","-v",str(ROOT)+":"+str(ROOT),
         "-w","/work","eclipse-temurin:8-jre","java","-Xmx8g","-jar","/work/tools/luciphor2/luciphor2_1.jar",inside],stdout=f,stderr=subprocess.STDOUT,check=True)
 subprocess.run([sys.executable,"-m","adapters.luciphor.normalize_luciphor","--dataset",DS,"--variant","full",
     "--output-root",str(HERE/"native_reproduction")],check=True,cwd=ROOT)

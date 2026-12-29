@@ -24,7 +24,7 @@ from pipelines.prepare_data.pxd000138.normalize_mgf_titles import normalize_titl
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--root", type=Path, default=Path.cwd())
+    parser.add_argument("--root", type=Path, default=DATA)
     args = parser.parse_args()
     root = args.root.resolve()
     unified = root / "results/PXD000138/formal/unified_search"

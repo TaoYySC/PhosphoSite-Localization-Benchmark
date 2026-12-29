@@ -81,7 +81,7 @@ for method in A.methods:
                 prepare_phosphors(Namespace(manifest=manifest,mgf=Path(assets[runid]['mgf_path']),output_dir=work,
                     max_isoforms=200,max_ptm=20,mass_tolerance=.02,neutral_loss=False,fixed_carbamidomethyl_c=False))
                 inside='/work/'+str(work.relative_to(ROOT))
-                run(method+'_'+runid,['docker','run','--rm','--cpus=4','-u','1006:1001','-v',str(ROOT)+':/work',
+                run(method+'_'+runid,['docker','run','--rm','--cpus=4','-u',f'{os.getuid()}:{os.getgid()}','-v',str(ROOT)+':/work',
                     '-w','/work/data/PhosSight/tools/phosphors-mono','mono:6.12.0.182','mono','phosphoRS-mono.exe',
                     '-i',inside+'/input.xml','-o',inside+'/phosphors.csv'],work)
                 run('parse_'+runid,[sys.executable,'-m','adapters.phosphors.parse_output','--input-dir',work,

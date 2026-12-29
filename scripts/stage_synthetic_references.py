@@ -56,6 +56,10 @@ def main() -> int:
     root = Path(args.dest).expanduser().resolve() if args.dest else find_data(CODE)
     print(f"data_root\t{root}")
     print(f"params\t{PARAMS_SRC}\t{root / PARAMS_REL}")
+    print(
+        "generator\tpython pipelines/mapping_validation/build_mapping_evidence.py"
+        "\twrites Phase 1 and mapping tables into the data root"
+    )
     missing = 0
     for rel in yaml_relatives(root):
         dest = root / rel

@@ -107,11 +107,11 @@ python scripts/download_tools.py --download --only docker
 Fetch tools before model weights, because the weight script writes into the
 same `tools/` directories.
 
-The automatic catalog pins DeepFLR, PhosSight, DeepDIA, DeepMS2-phospho,
-pDeep2, Oktoberfest `3e0ddcc`, MPToolkit `v0.1.11`, Philosopher `v5.1.1`,
-phosphoRS-cli, ThermoRawFileParser 1.4.5, and LuciPHOr2 2.1. Docker images are
-FragPipe 24, `mono:6.12.0.182`, Eclipse Temurin, Temurin 8 JRE, and the .NET 8
-SDK.
+The automatic catalog pins DeepFLR `fda23f9`, PhosSight `9e58d1a`, DeepDIA
+`c5ad2aa`, DeepMS2-phospho `8556f0f`, pDeep2 `6b40cae`, Oktoberfest `3e0ddcc`,
+MPToolkit `d0991bc`, Philosopher `4067955`, phosphoRS-cli `a97455b`,
+ThermoRawFileParser 1.4.5, and LuciPHOr2 2.1. Docker images are FragPipe 24,
+`mono:6.12.0.182`, Eclipse Temurin, Temurin 8 JRE, and the .NET 8 SDK.
 
 Three items stay manual:
 
@@ -179,10 +179,18 @@ python scripts/download_datasets_and_weights.py --download --only weights
 ```
 
 `--dest` overrides `PHOSLOC_DATA`. `--force` re-downloads existing files.
+`--write-manifests` rebuilds repository inventories and checksums in the data
+root without downloading.
 
 The catalog covers PXD000138, PXD031171, PXD023665, PXD000759, PXD004573,
 PXD006722, PXD007058, PXD008707, PXD013210, PXD014525, and PXD028601, plus
-weights for DeepFLR, PhosDetect, AutoRT, pDeep3, DeepDIA, and pDeep2.
+the public supplements those pipelines read: search XML, SDRF, publisher
+workbooks, MaxQuant archives, PXD032908 Comet PIN files, and iProX search
+results. After download, archives are unpacked into the data root, PRIDE and
+iProX inventories are written under `data/<accession>/metadata/`, and
+`download_checksums.tsv` is written at the data root. Weights for DeepFLR,
+PhosDetect, AutoRT `05ef014`, pDeep3, DeepDIA, and pDeep2 are fetched from
+the same pinned commits.
 Prosit-PTM currently requests spectra from Koina rather than local weights.
 The PXD014525 manufacturer catalog is fetched from the JPT SPT peptide list.
 
@@ -198,7 +206,15 @@ python scripts/stage_synthetic_references.py --stage
 `--stage` copies `configs/primary_msfragger.params` to
 `results/PXD000138/formal/unified_search/config/` in the data root.
 `run_dataset.sh` stages the same parameter file before the Phase 1 gate.
-Design, validation, and mapping tables are generated into the data root.
+
+Rebuild design, validation, and mapping tables in the data root:
+
+```bash
+python pipelines/mapping_validation/build_mapping_evidence.py
+```
+
+The generator reads public source files and writes Phase 1 / mapping tables
+under the data root. Those tables are not stored in this repository.
 
 ## Main entries
 

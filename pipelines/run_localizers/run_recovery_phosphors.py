@@ -55,7 +55,7 @@ for run,rows in groups.items():
     raw=output/"phosphors.csv"
     root_mount=str(ROOT)+":/work"
     inside="/work/"+str(output.relative_to(ROOT))
-    command=["docker","run","--rm","-u","1006:1001","-v",root_mount,
+    command=["docker","run","--rm","-u",f"{os.getuid()}:{os.getgid()}","-v",root_mount,
         "-w","/work/data/PhosSight/tools/phosphors-mono","mono:6.12.0.182","mono","phosphoRS-mono.exe",
         "-i",inside+"/input.xml","-o",inside+"/phosphors.csv"]
     start=time.monotonic()

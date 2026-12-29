@@ -3,11 +3,22 @@
 
 from __future__ import annotations
 
+import sys
+from pathlib import Path
+
+_CODE = Path(__file__).resolve()
+while _CODE != _CODE.parent and not ((_CODE / "src" / "phosloc").is_dir() and (_CODE / "adapters").is_dir()):
+    _CODE = _CODE.parent
+if str(_CODE / "src") not in sys.path:
+    sys.path.insert(0, str(_CODE / "src"))
+if str(_CODE) not in sys.path:
+    sys.path.insert(0, str(_CODE))
+from phosloc.paths import CODE, DATA
+
 import argparse
 import csv
 import re
 import xml.etree.ElementTree as ET
-from pathlib import Path
 
 
 def replace_parameter(text: str, name: str, value: str, comment: str) -> str:
@@ -103,7 +114,7 @@ def original_parameter_rows(xml_path: Path) -> list[dict[str, str]]:
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--root", type=Path, default=Path.cwd())
+    parser.add_argument("--root", type=Path, default=DATA)
     args = parser.parse_args()
     root = args.root.resolve()
     unified = root / "results/PXD000138/formal/unified_search"
@@ -112,7 +123,7 @@ def main() -> int:
     config.mkdir(parents=True, exist_ok=True)
     reports.mkdir(parents=True, exist_ok=True)
 
-    template_path = unified / "pilot/compatibility_49/compatibility_49.params"
+    template_path = CODE / "configs/primary_msfragger.params"
     template = template_path.read_text()
     write_params(template, config / "primary_msfragger.params", 3)
     write_params(template, config / "sensitivity_msfragger.params", 6)

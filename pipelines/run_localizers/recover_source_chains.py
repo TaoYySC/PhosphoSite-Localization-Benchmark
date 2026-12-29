@@ -15,6 +15,8 @@ if str(_CODE / "src") not in sys.path:
 if str(_CODE) not in sys.path:
     sys.path.insert(0, str(_CODE))
 from phosloc.paths import CODE, DATA
+from phosloc.notation import notation
+from phosloc.xlsx_workbook import Workbook
 
 import csv
 import hashlib
@@ -29,9 +31,6 @@ from pipelines.run_localizers.verification_common import ROOT, BASE as OLD, DATA
 
 OUT = ROOT / "results/nine_method_benchmark/recovery_v1"
 MAP = ROOT / "tools/synthetic_dda_mapping_validation"
-sys.path.insert(0, str(ROOT / "tools/synthetic_dda_literature"))
-from xlsx_stream import Workbook
-from recover_truth import notation
 
 csv.field_size_limit(64 * 1024**2)
 

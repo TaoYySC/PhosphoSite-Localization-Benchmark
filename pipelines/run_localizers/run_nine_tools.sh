@@ -349,7 +349,7 @@ run_luciphor2() {
       "$PHOSLOC_PYTHON" $CODE/adapters/luciphor/prepare_common_and_luciphor.py \
       --dataset PXD023665 --variant full --output-root "$OUT" --common-root "$COMMON_INPUT"
     run_logged "$LOGS/07_luciphor_run.log" \
-      docker run --rm --memory=24g -v "$ROOT:$ROOT" -w "$ROOT" "$JAVA_IMAGE" \
+      docker run --rm --user "$(id -u):$(id -g)" --memory=24g -v "$ROOT:$ROOT" -w "$ROOT" "$JAVA_IMAGE" \
       java -Xmx20g -jar "$LUCIPHOR_JAR" "$method/luciphor2.cfg"
   fi
   if [[ ! -s "$method/standardized_predictions.tsv" ]]; then
