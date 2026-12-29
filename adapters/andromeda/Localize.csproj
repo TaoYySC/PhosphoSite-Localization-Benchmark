@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><ImplicitUsings>disable</ImplicitUsings><Nullable>disable</Nullable><EnableDefaultCompileItems>false</EnableDefaultCompileItems><NoWarn>SYSLIB0006;SYSLIB0014;CS0168;CS0219;CS0649;CS0414</NoWarn></PropertyGroup>
+  <ItemGroup><Compile Include="source/**/*.cs" Exclude="source/Ms/Mol/Copy of ProteinSet.cs;source/Ms/Util/SortedDictionaryTies.cs;source/Ms/XMLSerialization.cs"/><Compile Include="Program.cs"/><Compile Include="Headless.cs"/><Content Include="source/Ms/conf/*"><CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory><Link>conf/%(Filename)%(Extension)</Link></Content></ItemGroup>
+</Project>

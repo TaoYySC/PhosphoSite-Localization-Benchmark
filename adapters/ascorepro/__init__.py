@@ -1,0 +1,1 @@
+"""AScorePro benchmark adapter."""

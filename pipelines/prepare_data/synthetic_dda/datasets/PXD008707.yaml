@@ -1,0 +1,148 @@
+accession: PXD008707
+pilot: true
+pilot_order: 4
+phase1_status: evaluate
+acquisition_status: ready
+fragmentation: HCD
+charge_range: [2, 6]
+peptide_length: [7, 30]
+identification: msfragger
+runs:
+  - run_id: QX1_15_1286
+    raw_file: QX1_15_1286.raw
+    raw_path: data/PXD008707/raw/QX1_15_1286.raw
+  - run_id: QX1_15_1294
+    raw_file: QX1_15_1294.raw
+    raw_path: data/PXD008707/raw/QX1_15_1294.raw
+  - run_id: QX1_15_1297
+    raw_file: QX1_15_1297.raw
+    raw_path: data/PXD008707/raw/QX1_15_1297.raw
+  - run_id: QX1_15_1299
+    raw_file: QX1_15_1299.raw
+    raw_path: data/PXD008707/raw/QX1_15_1299.raw
+  - run_id: QX1_15_1300
+    raw_file: QX1_15_1300.raw
+    raw_path: data/PXD008707/raw/QX1_15_1300.raw
+  - run_id: QX1_15_1301
+    raw_file: QX1_15_1301.raw
+    raw_path: data/PXD008707/raw/QX1_15_1301.raw
+  - run_id: QX1_15_1305
+    raw_file: QX1_15_1305.raw
+    raw_path: data/PXD008707/raw/QX1_15_1305.raw
+  - run_id: QX1_15_1307
+    raw_file: QX1_15_1307.raw
+    raw_path: data/PXD008707/raw/QX1_15_1307.raw
+  - run_id: QX1_15_1308
+    raw_file: QX1_15_1308.raw
+    raw_path: data/PXD008707/raw/QX1_15_1308.raw
+  - run_id: QX1_15_1309
+    raw_file: QX1_15_1309.raw
+    raw_path: data/PXD008707/raw/QX1_15_1309.raw
+  - run_id: QX1_15_1310
+    raw_file: QX1_15_1310.raw
+    raw_path: data/PXD008707/raw/QX1_15_1310.raw
+  - run_id: QX1_15_1311
+    raw_file: QX1_15_1311.raw
+    raw_path: data/PXD008707/raw/QX1_15_1311.raw
+  - run_id: QX1_15_1312
+    raw_file: QX1_15_1312.raw
+    raw_path: data/PXD008707/raw/QX1_15_1312.raw
+  - run_id: QX1_15_1320
+    raw_file: QX1_15_1320.raw
+    raw_path: data/PXD008707/raw/QX1_15_1320.raw
+  - run_id: QX1_15_1321
+    raw_file: QX1_15_1321.raw
+    raw_path: data/PXD008707/raw/QX1_15_1321.raw
+  - run_id: QX1_15_1322
+    raw_file: QX1_15_1322.raw
+    raw_path: data/PXD008707/raw/QX1_15_1322.raw
+  - run_id: QX1_15_1324
+    raw_file: QX1_15_1324.raw
+    raw_path: data/PXD008707/raw/QX1_15_1324.raw
+  - run_id: QX1_15_1325
+    raw_file: QX1_15_1325.raw
+    raw_path: data/PXD008707/raw/QX1_15_1325.raw
+  - run_id: QX1_15_1330
+    raw_file: QX1_15_1330.raw
+    raw_path: data/PXD008707/raw/QX1_15_1330.raw
+  - run_id: QX1_15_1333
+    raw_file: QX1_15_1333.raw
+    raw_path: data/PXD008707/raw/QX1_15_1333.raw
+  - run_id: QX1_15_1390
+    raw_file: QX1_15_1390.raw
+    raw_path: data/PXD008707/raw/QX1_15_1390.raw
+  - run_id: QX1_15_1393
+    raw_file: QX1_15_1393.raw
+    raw_path: data/PXD008707/raw/QX1_15_1393.raw
+  - run_id: QX1_16_2417
+    raw_file: QX1_16_2417.raw
+    raw_path: data/PXD008707/raw/QX1_16_2417.raw
+  - run_id: QX1_16_2418
+    raw_file: QX1_16_2418.raw
+    raw_path: data/PXD008707/raw/QX1_16_2418.raw
+  - run_id: QX1_16_2421
+    raw_file: QX1_16_2421.raw
+    raw_path: data/PXD008707/raw/QX1_16_2421.raw
+  - run_id: QX1_16_2424
+    raw_file: QX1_16_2424.raw
+    raw_path: data/PXD008707/raw/QX1_16_2424.raw
+  - run_id: QX1_16_2425
+    raw_file: QX1_16_2425.raw
+    raw_path: data/PXD008707/raw/QX1_16_2425.raw
+  - run_id: QX1_16_2426
+    raw_file: QX1_16_2426.raw
+    raw_path: data/PXD008707/raw/QX1_16_2426.raw
+  - run_id: QX1_16_2427
+    raw_file: QX1_16_2427.raw
+    raw_path: data/PXD008707/raw/QX1_16_2427.raw
+  - run_id: QX1_16_2433
+    raw_file: QX1_16_2433.raw
+    raw_path: data/PXD008707/raw/QX1_16_2433.raw
+  - run_id: QX1_16_2434
+    raw_file: QX1_16_2434.raw
+    raw_path: data/PXD008707/raw/QX1_16_2434.raw
+  - run_id: QX1_16_2435
+    raw_file: QX1_16_2435.raw
+    raw_path: data/PXD008707/raw/QX1_16_2435.raw
+  - run_id: QX1_16_2437
+    raw_file: QX1_16_2437.raw
+    raw_path: data/PXD008707/raw/QX1_16_2437.raw
+  - run_id: QX1_16_2438
+    raw_file: QX1_16_2438.raw
+    raw_path: data/PXD008707/raw/QX1_16_2438.raw
+  - run_id: QX1_16_2440
+    raw_file: QX1_16_2440.raw
+    raw_path: data/PXD008707/raw/QX1_16_2440.raw
+  - run_id: QX1_16_2443
+    raw_file: QX1_16_2443.raw
+    raw_path: data/PXD008707/raw/QX1_16_2443.raw
+  - run_id: QX1_16_2444
+    raw_file: QX1_16_2444.raw
+    raw_path: data/PXD008707/raw/QX1_16_2444.raw
+  - run_id: QX1_16_2445
+    raw_file: QX1_16_2445.raw
+    raw_path: data/PXD008707/raw/QX1_16_2445.raw
+  - run_id: QX1_16_2448
+    raw_file: QX1_16_2448.raw
+    raw_path: data/PXD008707/raw/QX1_16_2448.raw
+  - run_id: QX1_16_2451
+    raw_file: QX1_16_2451.raw
+    raw_path: data/PXD008707/raw/QX1_16_2451.raw
+  - run_id: QX1_16_2452
+    raw_file: QX1_16_2452.raw
+    raw_path: data/PXD008707/raw/QX1_16_2452.raw
+  - run_id: QX1_16_2453
+    raw_file: QX1_16_2453.raw
+    raw_path: data/PXD008707/raw/QX1_16_2453.raw
+phase1:
+  validation_tsv: results/synthetic_dda_preprocess/resolution/PXD008707_SOURCE_QUALIFIED_SUBSET_ready_raws.tsv
+  pass_policy: SOURCE_QUALIFIED_SUBSET
+  subset_label: SOURCE_QUALIFIED_SUBSET
+  min_source_qualified: 1
+fasta:
+  build_from: design_peptides
+  design_tsv: results/synthetic_dda_preprocess/resolution/PXD008707_SOURCE_QUALIFIED_SUBSET_ready_raws.tsv
+notes: >
+  Charge-complete non-conflict subset on locally ready RAWs only (42 files).
+  Inclusion does not use localization probability. Encoded-precursor chemistry
+  audit and remaining RAW downloads still outstanding for full cohort.

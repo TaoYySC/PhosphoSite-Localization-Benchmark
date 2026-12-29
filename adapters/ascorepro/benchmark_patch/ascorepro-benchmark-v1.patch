@@ -1,0 +1,713 @@
+diff --git a/src/AScorePro/AScoreCalculator.cs b/src/AScorePro/AScoreCalculator.cs
+index e344b30..9328eb9 100644
+--- a/src/AScorePro/AScoreCalculator.cs
++++ b/src/AScorePro/AScoreCalculator.cs
+@@ -70,11 +70,20 @@ namespace MPToolkit.AScore
+             // Score each peptide
+             var peptides = new List<Peptide>();
+             var scoring = ScoringFactory.Get(Options);
+-            var generator = new PeptideGenerator(peptide, targetMod, Options.Masses);
++            var generator = new PeptideGenerator(
++                peptide,
++                targetMod,
++                Options.Masses,
++                Options.MaxPeptides);
++            if (generator.Truncated)
++            {
++                throw new InvalidOperationException(
++                    $"Candidate count exceeds max_peptides={Options.MaxPeptides}");
++            }
+             if (Math.Abs(Options.NeutralLoss.Mass) > 0 && !String.IsNullOrEmpty(Options.NeutralLoss.Residues)) {
+                 generator.SetNeutralLossMod(Options.NeutralLoss.Mass, Options.NeutralLoss.Residues);
+             }
+-            for (; !generator.AtEnd() && peptides.Count < Options.MaxPeptides; generator.Next())
++            for (; !generator.AtEnd(); generator.Next())
+             {
+                 var ions = generator.GetMassList(Options.IonSeries, fragmentChargeMax, minMz, maxMz);
+                 var p = generator.GetPeptide();
+@@ -88,8 +97,9 @@ namespace MPToolkit.AScore
+ 
+             // Use best peak depth for site scoring (original score only).
+             Peptide topPeptide = peptides[0];
+-            Options.PeakDepth = output.BestPeakDepth;
+-            var siteScoring = ScoringFactory.Get(Options);
++            var siteOptions = new AScoreOptions(Options);
++            siteOptions.PeakDepth = output.BestPeakDepth;
++            var siteScoring = ScoringFactory.Get(siteOptions);
+ 
+             var sites = new List<SiteScore>();
+             foreach (var mod in topPeptide.Mods)
+diff --git a/src/AScorePro/AScoreOptions.cs b/src/AScorePro/AScoreOptions.cs
+index be7c018..12c9eb1 100644
+--- a/src/AScorePro/AScoreOptions.cs
++++ b/src/AScorePro/AScoreOptions.cs
+@@ -182,11 +182,23 @@ namespace MPToolkit.AScore
+         [JsonPropertyName("out")]
+         public string Out { get; set; }
+ 
++        /// <summary>
++        /// Optional benchmark long-table output containing every scored candidate.
++        /// </summary>
++        [JsonPropertyName("candidate_out")]
++        public string CandidateOut { get; set; }
++
++        /// <summary>
++        /// Optional output containing one row for every failed PSM.
++        /// </summary>
++        [JsonPropertyName("error_out")]
++        public string ErrorOut { get; set; }
++
+         /// <summary>
+         /// Max mod combinations to consider per peptide
+         /// </summary>
+         [JsonPropertyName("max_peptides")]
+-        public int MaxPeptides { get; set; }
++        public int MaxPeptides { get; set; } = 1000;
+ 
+         /// <summary>
+         /// When scoring a single peptide, this is the precursor m/z
+@@ -246,6 +258,8 @@ namespace MPToolkit.AScore
+             Symbol = other.Symbol;
+             Residues = other.Residues;
+             Out = other.Out;
++            CandidateOut = other.CandidateOut;
++            ErrorOut = other.ErrorOut;
+             MaxPeptides = other.MaxPeptides;
+             Mz = other.Mz;
+             Peptide = other.Peptide;
+diff --git a/src/AScorePro/Interface/PeptidesFile.cs b/src/AScorePro/Interface/PeptidesFile.cs
+index b2c103a..c877772 100644
+--- a/src/AScorePro/Interface/PeptidesFile.cs
++++ b/src/AScorePro/Interface/PeptidesFile.cs
+@@ -1,5 +1,6 @@
+ 
+ using System.Collections;
++using System.Globalization;
+ using System.IO;
+ 
+ namespace MPToolkit.AScore.Interface
+@@ -76,7 +77,7 @@ namespace MPToolkit.AScore.Interface
+             entry.Id = pieces[0];
+             entry.ScanNumber = int.Parse(pieces[1]);
+             entry.Peptide = pieces[2];
+-            entry.PrecursorMz = double.Parse(pieces[3]);
++            entry.PrecursorMz = double.Parse(pieces[3], CultureInfo.InvariantCulture);
+             return entry;
+         }
+     }
+diff --git a/src/AScorePro/Program.cs b/src/AScorePro/Program.cs
+index 751796d..c3aa49d 100644
+--- a/src/AScorePro/Program.cs
++++ b/src/AScorePro/Program.cs
+@@ -1,164 +1,282 @@
+-﻿using MPToolkit.AScore.Interface;
+-using MPToolkit.Common;
+-using MPToolkit.Common.Sequence;
+-using MPToolkit.Common.Data;
+-using MPToolkit.Common.File;
+-using System;
+-using System.IO;
+-
+-namespace MPToolkit.AScore
+-{
+-    /// <summary>
+-    /// This defines the entry point of the AScore CLI application.
+-    /// </summary>
+-    class Program
+-    {
+-        /// <summary>
+-        /// Entry point of the AScore CLI
+-        /// </summary>
+-        /// <param name="args"></param>
+-        static void Main(string[] args)
+-        {
+-            try {
+-                var parser = new CliOptionsParser();
+-                AScoreCliOptions options = parser.Parse(args);
+-
+-                FileStream stream = File.Open(options.ParametersPath, FileMode.Open, FileAccess.Read);
+-                AScoreOptions ascoreOptions = AScoreOptionsReader.Read(stream);
+-
+-                string peptidesPath = ascoreOptions.PeptidesFile;
+-                if (!string.IsNullOrEmpty(options.PeptidesPath))
+-                {
+-                    peptidesPath = options.PeptidesPath;
+-                }
+-
+-                string scansPath = ascoreOptions.Scans;
+-                if (!string.IsNullOrEmpty(options.ScansPath))
+-                {
+-                    scansPath = options.ScansPath;
+-                }
+-
+-                var reader = ScanReaderFactory.GetReader(scansPath);
+-                reader.Open(scansPath, new ScanReaderOptions());
+-                var scans = new ScanCache(reader);
+-
+-                var peptideParser = new PeptideParser(ascoreOptions.DiffMods);
+-
+-                var aScore = new AScoreCalculator(ascoreOptions);
+-                if (!string.IsNullOrEmpty(ascoreOptions.Peptide))
+-                {
+-                    var peptide = peptideParser.Parse(ascoreOptions.Peptide);
+-                    var scan = scans.GetScan(peptide.ScanNumber);
+-                    AScoreSingle(aScore, peptide, scan, ascoreOptions);
+-                }
+-                else
+-                {
+-                    AScoreMulti(aScore, scans, peptideParser, peptidesPath, ascoreOptions);
+-                }
+-            }
+-            catch (Exception ex)
+-            {
+-                if (ex.Message.Length > 0) {
+-                    Console.WriteLine("An error occurred: " + ex.Message);
+-                    Console.WriteLine("Stack trace:");
+-                    Console.WriteLine(ex.StackTrace);
+-                    try {
+-                        using (StreamWriter writer = new StreamWriter("error.log", true)) {
+-                            writer.WriteLine("[" + DateTime.Now.ToString() + "]");
+-                            writer.WriteLine(ex.Message);
+-                            writer.WriteLine(ex.StackTrace);
+-                        }
+-                    }
+-                    catch (Exception) {
+-                        // dont throw exception if we cant write to error log
+-                    }
+-                }
+-            }
+-        }
+-
+-        /// <summary>
+-        /// Runs Ascore on a single peptide and prints the JSON to stdout
+-        /// </summary>
+-        /// <param name="aScore">Instance of AScore</param>
+-        /// <param name="peptide">The peptide to score</param>
+-        /// <param name="scan">The scan where the peptide is identified.</param>
+-        /// <param name="options">AScore options</param>
+-        private static void AScoreSingle(AScoreCalculator aScore, Peptide peptide, Scan scan, AScoreOptions options)
+-        {
+-            var result = aScore.Run(peptide, scan);
+-
+-            var writer = new JsonOutputWriter(Console.OpenStandardOutput(), options);
+-            writer.Write(result);
+-        }
+-
+-        /// <summary>
+-        /// Runs AScore on all peptides given in the csv file and
+-        /// writes the output file.
+-        /// </summary>
+-        /// <param name="aScore">Instance of AScore used on all peptides</param>
+-        /// <param name="scans">Collection of scans</param>
+-        /// <param name="parser">Unserializes peptides from the text input</param>
+-        /// <param name="peptidesPath">Path to peptides file (may override options)</param>
+-        /// <param name="options">AScore options</param>
+-        private static void AScoreMulti(AScoreCalculator aScore, ScanCache scans, PeptideParser parser, string peptidesPath, AScoreOptions options)
+-        {
+-            var stream = new FileStream(options.Out, FileMode.Create, FileAccess.Write); 
+-            using (var writer = new StreamWriter(stream))
+-            {
+-                // Header
+-                writer.Write("ID\tModsScored\tPeptidesScored\tPeptide\tScore");
+-
+-                // Flatten output. Show up to six mods.
+-                for (int i = 0; i < 6; ++i) {
+-                    writer.Write("\tSitePosition{0}\tSiteScore{0}", i + 1, i + 1);
+-                }
+-                writer.Write("\n");
+-
+-                var peptides = new PeptidesFile(peptidesPath);
+-                foreach (PeptidesFileEntry entry in peptides)
+-                {
+-                    try
+-                    {
+-                        var peptide = parser.Parse(entry.Peptide);
+-                        peptide.PrecursorMz = entry.PrecursorMz;
+-                        peptide.Id = entry.Id;
+-                        peptide.ScanNumber = entry.ScanNumber;
+-                        var scan = scans.GetScan(peptide.ScanNumber);
+-                        var result = aScore.Run(peptide, scan);
+-
+-                        Peptide topPeptide = result.Peptides[0];
+-                        writer.Write(topPeptide.Id);
+-                        writer.Write("\t");
+-                        writer.Write(result.ModCount);
+-                        writer.Write("\t");
+-                        writer.Write(result.Peptides.Count);
+-                        writer.Write("\t");
+-                        writer.Write(topPeptide.ToString());
+-                        writer.Write("\t");
+-                        writer.Write(topPeptide.Score.ToString("F9"));
+-
+-                        // Flatten output. Show up to six mods.
+-                        for (int i = 0; i < 6; ++i) {
+-                            if (i < result.Sites.Count) {
+-                                var site = result.Sites[i];
+-                                writer.Write("\t");
+-                                writer.Write(site.Position);
+-                                writer.Write("\t");
+-                                writer.Write(site.Score.ToString("F9"));
+-                            }
+-                            else {
+-                                writer.Write("\t\\N\t\\N");
+-                            }
+-                        }
+-                        writer.Write("\n");
+-                    }
+-                    catch (Exception ex)
+-                    {
+-                        Console.WriteLine($"Warning: Skipping peptide {entry.Id} scan {entry.ScanNumber}: {ex.Message}");
+-                    }
+-                }
+-            }
+-        }
+-
+-    }
+-}
++using MPToolkit.AScore.Interface;
++using MPToolkit.Common;
++using MPToolkit.Common.Data;
++using MPToolkit.Common.File;
++using MPToolkit.Common.Sequence;
++using System;
++using System.Collections.Generic;
++using System.Globalization;
++using System.IO;
++
++namespace MPToolkit.AScore
++{
++    class Program
++    {
++        /// <summary>
++        /// Returns 1 for a fatal error and 2 when one or more PSMs fail.
++        /// </summary>
++        static int Main(string[] args)
++        {
++            try
++            {
++                var parser = new CliOptionsParser();
++                AScoreCliOptions options = parser.Parse(args);
++
++                AScoreOptions ascoreOptions;
++                using (FileStream stream = File.Open(
++                    options.ParametersPath,
++                    FileMode.Open,
++                    FileAccess.Read))
++                {
++                    ascoreOptions = AScoreOptionsReader.Read(stream);
++                }
++
++                string peptidesPath = ascoreOptions.PeptidesFile;
++                if (!string.IsNullOrEmpty(options.PeptidesPath))
++                {
++                    peptidesPath = options.PeptidesPath;
++                }
++
++                string scansPath = ascoreOptions.Scans;
++                if (!string.IsNullOrEmpty(options.ScansPath))
++                {
++                    scansPath = options.ScansPath;
++                }
++
++                var reader = ScanReaderFactory.GetReader(scansPath);
++                reader.Open(scansPath, new ScanReaderOptions());
++                var scans = new ScanCache(reader);
++                reader.Close();
++
++                var peptideParser = new PeptideParser(ascoreOptions.DiffMods);
++                var aScore = new AScoreCalculator(ascoreOptions);
++                if (!string.IsNullOrEmpty(ascoreOptions.Peptide))
++                {
++                    var peptide = peptideParser.Parse(ascoreOptions.Peptide);
++                    peptide.ScanNumber = ascoreOptions.Scan;
++                    peptide.PrecursorMz = ascoreOptions.Mz;
++                    var scan = scans.GetScan(peptide.ScanNumber);
++                    AScoreSingle(aScore, peptide, scan, ascoreOptions);
++                    return 0;
++                }
++
++                int failures = AScoreMulti(
++                    aScore,
++                    scans,
++                    peptideParser,
++                    peptidesPath,
++                    ascoreOptions);
++                return failures == 0 ? 0 : 2;
++            }
++            catch (Exception ex)
++            {
++                Console.Error.WriteLine("An error occurred: " + ex.Message);
++                Console.Error.WriteLine(ex.StackTrace);
++                try
++                {
++                    using (StreamWriter writer = new StreamWriter("error.log", true))
++                    {
++                        writer.WriteLine("[" + DateTime.Now.ToString("O") + "]");
++                        writer.WriteLine(ex.Message);
++                        writer.WriteLine(ex.StackTrace);
++                    }
++                }
++                catch (Exception)
++                {
++                    // Preserve the original failure when the log cannot be written.
++                }
++                return 1;
++            }
++        }
++
++        private static void AScoreSingle(
++            AScoreCalculator aScore,
++            Peptide peptide,
++            Scan scan,
++            AScoreOptions options)
++        {
++            var result = aScore.Run(peptide, scan);
++            var writer = new JsonOutputWriter(Console.OpenStandardOutput(), options);
++            writer.Write(result);
++        }
++
++        /// <summary>
++        /// Runs every PSM. The legacy top-only table remains unchanged, while
++        /// CandidateOut contains one row per scored localization candidate.
++        /// </summary>
++        private static int AScoreMulti(
++            AScoreCalculator aScore,
++            ScanCache scans,
++            PeptideParser parser,
++            string peptidesPath,
++            AScoreOptions options)
++        {
++            int failureCount = 0;
++            using (var writer = new StreamWriter(
++                new FileStream(options.Out, FileMode.Create, FileAccess.Write)))
++            {
++                StreamWriter candidateWriter = OpenOptionalWriter(options.CandidateOut);
++                StreamWriter errorWriter = OpenOptionalWriter(options.ErrorOut);
++                try
++                {
++                    WriteTopHeader(writer);
++                    WriteCandidateHeader(candidateWriter);
++                    WriteErrorHeader(errorWriter);
++
++                    var peptides = new PeptidesFile(peptidesPath);
++                    foreach (PeptidesFileEntry entry in peptides)
++                    {
++                        try
++                        {
++                            var peptide = parser.Parse(entry.Peptide);
++                            peptide.PrecursorMz = entry.PrecursorMz;
++                            peptide.Id = entry.Id;
++                            peptide.ScanNumber = entry.ScanNumber;
++                            var scan = scans.GetScan(peptide.ScanNumber);
++                            var result = aScore.Run(peptide, scan);
++                            WriteTopRow(writer, result);
++                            WriteCandidateRows(candidateWriter, result, entry.ScanNumber, options.Symbol);
++                        }
++                        catch (Exception ex)
++                        {
++                            ++failureCount;
++                            string message = CleanField(ex.Message);
++                            Console.Error.WriteLine(
++                                $"Error: peptide {entry.Id} scan {entry.ScanNumber}: {message}");
++                            if (errorWriter != null)
++                            {
++                                errorWriter.Write(entry.Id);
++                                errorWriter.Write("\t");
++                                errorWriter.Write(entry.ScanNumber);
++                                errorWriter.Write("\t");
++                                errorWriter.Write(ex.GetType().Name);
++                                errorWriter.Write("\t");
++                                errorWriter.WriteLine(message);
++                            }
++                        }
++                    }
++                }
++                finally
++                {
++                    candidateWriter?.Dispose();
++                    errorWriter?.Dispose();
++                }
++            }
++            return failureCount;
++        }
++
++        private static StreamWriter OpenOptionalWriter(string path)
++        {
++            if (string.IsNullOrWhiteSpace(path))
++            {
++                return null;
++            }
++            return new StreamWriter(new FileStream(path, FileMode.Create, FileAccess.Write));
++        }
++
++        private static void WriteTopHeader(StreamWriter writer)
++        {
++            writer.Write("ID\tModsScored\tPeptidesScored\tPeptide\tScore");
++            for (int i = 0; i < 6; ++i)
++            {
++                writer.Write("\tSitePosition{0}\tSiteScore{0}", i + 1, i + 1);
++            }
++            writer.WriteLine();
++        }
++
++        private static void WriteCandidateHeader(StreamWriter writer)
++        {
++            writer?.WriteLine(
++                "ID\tScan\tModsScored\tPeptidesScored\tCandidateRank" +
++                "\tPeptide\tPhosphoSites\tScore\tIonsMatched\tIonsTotal\tGeneratorIndex");
++        }
++
++        private static void WriteErrorHeader(StreamWriter writer)
++        {
++            writer?.WriteLine("ID\tScan\tErrorType\tMessage");
++        }
++
++        private static void WriteTopRow(StreamWriter writer, AScoreOutput result)
++        {
++            Peptide topPeptide = result.Peptides[0];
++            writer.Write(topPeptide.Id);
++            writer.Write("\t");
++            writer.Write(result.ModCount);
++            writer.Write("\t");
++            writer.Write(result.Peptides.Count);
++            writer.Write("\t");
++            writer.Write(topPeptide.ToString());
++            writer.Write("\t");
++            writer.Write(topPeptide.Score.ToString("F9", CultureInfo.InvariantCulture));
++
++            for (int i = 0; i < 6; ++i)
++            {
++                if (i < result.Sites.Count)
++                {
++                    var site = result.Sites[i];
++                    writer.Write("\t");
++                    writer.Write(site.Position);
++                    writer.Write("\t");
++                    writer.Write(site.Score.ToString("F9", CultureInfo.InvariantCulture));
++                }
++                else
++                {
++                    writer.Write("\t\\N\t\\N");
++                }
++            }
++            writer.WriteLine();
++        }
++
++        private static void WriteCandidateRows(
++            StreamWriter writer,
++            AScoreOutput result,
++            int scanNumber,
++            char targetSymbol)
++        {
++            if (writer == null)
++            {
++                return;
++            }
++
++            for (int index = 0; index < result.Peptides.Count; ++index)
++            {
++                Peptide candidate = result.Peptides[index];
++                var positions = new List<string>();
++                foreach (PeptideMod mod in candidate.Mods)
++                {
++                    if (mod.Symbol == targetSymbol)
++                    {
++                        positions.Add((mod.Position + 1).ToString(CultureInfo.InvariantCulture));
++                    }
++                }
++
++                writer.Write(candidate.Id);
++                writer.Write("\t");
++                writer.Write(scanNumber);
++                writer.Write("\t");
++                writer.Write(result.ModCount);
++                writer.Write("\t");
++                writer.Write(result.Peptides.Count);
++                writer.Write("\t");
++                writer.Write(index + 1);
++                writer.Write("\t");
++                writer.Write(candidate.ToString());
++                writer.Write("\t");
++                writer.Write(string.Join(";", positions));
++                writer.Write("\t");
++                writer.Write(candidate.Score.ToString("G17", CultureInfo.InvariantCulture));
++                writer.Write("\t");
++                writer.Write(candidate.IonsMatched);
++                writer.Write("\t");
++                writer.Write(candidate.IonsTotal);
++                writer.Write("\t");
++                writer.WriteLine(candidate.GeneratorIndex);
++            }
++        }
++
++        private static string CleanField(string value)
++        {
++            return (value ?? "").Replace('\t', ' ').Replace('\r', ' ').Replace('\n', ' ');
++        }
++    }
++}
+diff --git a/src/AScorePro/Scoring/PeptideScoreComparer.cs b/src/AScorePro/Scoring/PeptideScoreComparer.cs
+index 39ec763..b724b82 100644
+--- a/src/AScorePro/Scoring/PeptideScoreComparer.cs
++++ b/src/AScorePro/Scoring/PeptideScoreComparer.cs
+@@ -16,11 +16,22 @@ namespace MPToolkit.AScore.Scoring
+         
+         public int Compare(Peptide a, Peptide b)
+         {
+-            if (a.Score == b.Score)
++            int scoreComparison = b.Score.CompareTo(a.Score);
++            if (scoreComparison != 0)
+             {
+-                return a.ToString().Equals(b.ToString()) ? 1 : 0;
++                return scoreComparison;
+             }
+-            return b.Score.CompareTo(a.Score);
++
++            string original = Original.ToString();
++            string aSequence = a.ToString();
++            string bSequence = b.ToString();
++            bool aIsOriginal = aSequence.Equals(original);
++            bool bIsOriginal = bSequence.Equals(original);
++            if (aIsOriginal != bIsOriginal)
++            {
++                return aIsOriginal ? -1 : 1;
++            }
++            return string.CompareOrdinal(aSequence, bSequence);
+         }
+     }
+ }
+diff --git a/src/Common/Sequence/PeptideGenerator.cs b/src/Common/Sequence/PeptideGenerator.cs
+index 07a1bb2..c4021eb 100644
+--- a/src/Common/Sequence/PeptideGenerator.cs
++++ b/src/Common/Sequence/PeptideGenerator.cs
+@@ -44,17 +44,30 @@ namespace MPToolkit.Common.Sequence
+         /// <summary>
+         /// Maximum number of mod combinations to generate.
+         /// </summary>
+-        private int MaxPeptides = 1000;
++        private int MaxPeptides;
++
++        public bool Truncated { get; private set; }
+ 
+         private AminoAcidMasses Masses;
+ 
+         private PeptideMod TargetMod;
+ 
+-        public PeptideGenerator(Peptide peptide, PeptideMod targetMod, AminoAcidMasses aaMasses)
++        public PeptideGenerator(
++            Peptide peptide,
++            PeptideMod targetMod,
++            AminoAcidMasses aaMasses,
++            int maxPeptides = 1000)
+         {
++            if (maxPeptides < 1)
++            {
++                throw new System.ArgumentOutOfRangeException(
++                    nameof(maxPeptides),
++                    "maxPeptides must be greater than zero");
++            }
+             BasePeptide = peptide.Clone();
+             TargetMod = targetMod;
+             Masses = aaMasses.Clone();
++            MaxPeptides = maxPeptides;
+             Init();
+         }
+ 
+@@ -88,12 +101,13 @@ namespace MPToolkit.Common.Sequence
+                 }
+             }
+             var generator = new CombinationIterator();
+-            Combinations = new List<List<int>>(MaxPeptides);
++            Combinations = new List<List<int>>(System.Math.Min(MaxPeptides, 1000));
+             foreach (var subset in generator.Generate(modPositions, modCount)) {
+-                Combinations.Add(subset);
+                 if (Combinations.Count >= MaxPeptides) {
++                    Truncated = true;
+                     break;
+                 }
++                Combinations.Add(subset);
+             }
+             Index = 0;
+ 
+diff --git a/tests/AScorePro.Tests/BenchmarkPatchTest.cs b/tests/AScorePro.Tests/BenchmarkPatchTest.cs
+new file mode 100644
+index 0000000..008b48e
+--- /dev/null
++++ b/tests/AScorePro.Tests/BenchmarkPatchTest.cs
+@@ -0,0 +1,76 @@
++using System.Collections.Generic;
++using Xunit;
++
++using MPToolkit.AScore.Scoring;
++using MPToolkit.Common.Sequence;
++
++namespace MPToolkit.AScore
++{
++    public class BenchmarkPatchTest
++    {
++        private static Peptide PeptideWithSite(string sequence, int position, double score)
++        {
++            var peptide = new Peptide()
++            {
++                Sequence = sequence,
++                Score = score
++            };
++            peptide.Mods.Add(position, new PeptideMod()
++            {
++                Symbol = '#',
++                Residues = "STY",
++                Mass = 79.96633
++            });
++            return peptide;
++        }
++
++        [Fact]
++        public void ScoreComparerObeysEqualityContract()
++        {
++            var peptide = PeptideWithSite("ST", 0, 10.0);
++            var comparer = new PeptideScoreComparer(peptide);
++            Assert.Equal(0, comparer.Compare(peptide, peptide));
++        }
++
++        [Fact]
++        public void ScoreComparerPrefersOriginalThenUsesStableSequenceOrder()
++        {
++            var original = PeptideWithSite("STY", 1, 10.0);
++            var first = PeptideWithSite("STY", 0, 10.0);
++            var last = PeptideWithSite("STY", 2, 10.0);
++            var values = new List<Peptide>() { last, first, original };
++
++            values.Sort(new PeptideScoreComparer(original));
++
++            Assert.Equal(original.ToString(), values[0].ToString());
++            Assert.Equal(first.ToString(), values[1].ToString());
++            Assert.Equal(last.ToString(), values[2].ToString());
++        }
++
++        [Fact]
++        public void GeneratorReportsCandidateTruncation()
++        {
++            var peptide = PeptideWithSite("STY", 0, 0.0);
++            var generator = new PeptideGenerator(
++                peptide,
++                new PeptideMod() { Symbol = '#', Residues = "STY", Mass = 79.96633 },
++                new AminoAcidMasses(),
++                2);
++
++            Assert.True(generator.Truncated);
++        }
++
++        [Fact]
++        public void GeneratorAcceptsCandidateCountEqualToLimit()
++        {
++            var peptide = PeptideWithSite("ST", 0, 0.0);
++            var generator = new PeptideGenerator(
++                peptide,
++                new PeptideMod() { Symbol = '#', Residues = "STY", Mass = 79.96633 },
++                new AminoAcidMasses(),
++                2);
++
++            Assert.False(generator.Truncated);
++        }
++    }
++}

@@ -1,0 +1,1 @@
+"""PTMProphet benchmark adapter."""

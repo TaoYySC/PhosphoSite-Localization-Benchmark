@@ -1,0 +1,29 @@
+accession: PXD013210
+pilot: false
+phase1_status: evaluate
+acquisition_status: ready
+fragmentation: IDA
+charge_range: [2, 6]
+peptide_length: [7, 30]
+identification: msfragger
+runs:
+  # Local WIFF proves repository RAW present; scan identity uses deposited mzML converted_scan.
+  - run_id: TTB20160722_ISBHJOMXX001872_r01
+    raw_file: TTB20160722_ISBHJOMXX001872_r01.mzML
+    raw_path: data/PXD013210/raw/TTB20160722_ISBHJOMXX001872_r01.wiff
+phase1:
+  validation_tsv: results/synthetic_dda_preprocess/resolution/PXD013210_SOURCE_QUALIFIED_DEPOSITED_MZML_SUBSET.tsv
+  pass_policy: SOURCE_QUALIFIED_SUBSET
+  subset_label: SOURCE_QUALIFIED_SUBSET
+  min_source_qualified: 1
+  exclude_statuses:
+    - REQUIRES_REVIEW
+    - SCAN_MISSING
+fasta:
+  build_from: design_peptides
+  design_tsv: results/synthetic_dda_preprocess/resolution/PXD013210_SOURCE_QUALIFIED_DEPOSITED_MZML_SUBSET.tsv
+notes: >
+  Phase1 subset pass on original converted_scan↔deposited mzML evidence (1309 rows for
+  run 1872). Native WIFF scan translation still NOT_ESTABLISHED; PRIDE already deposits
+  matching PEAK mzML so msconvert is not required for this subset. Spectrum peaks for
+  Phase2+ still need the deposited mzML download (SSL to PRIDE currently flaky).

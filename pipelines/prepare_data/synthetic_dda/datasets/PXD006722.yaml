@@ -1,0 +1,35 @@
+accession: PXD006722
+pilot: true
+pilot_order: 2
+phase1_status: evaluate
+acquisition_status: ready  # five SpikeP100 DDA RAW checksum-verified
+fragmentation: HCD
+charge_range: [2, 6]
+peptide_length: [7, 30]
+identification: msfragger
+runs:
+  - run_id: CS20170922_SV_HEK_SpikeP100_6point75ng_DDA
+    raw_file: CS20170922_SV_HEK_SpikeP100_6point75ng_DDA.raw
+    raw_path: data/PXD006722/raw/CS20170922_SV_HEK_SpikeP100_6point75ng_DDA.raw
+  - run_id: CS20170922_SV_HEK_SpikeP100_13point5ng_DDA
+    raw_file: CS20170922_SV_HEK_SpikeP100_13point5ng_DDA.raw
+    raw_path: data/PXD006722/raw/CS20170922_SV_HEK_SpikeP100_13point5ng_DDA.raw
+  - run_id: CS20170922_SV_HEK_SpikeP100_27ng_DDA
+    raw_file: CS20170922_SV_HEK_SpikeP100_27ng_DDA.raw
+    raw_path: data/PXD006722/raw/CS20170922_SV_HEK_SpikeP100_27ng_DDA.raw
+  - run_id: CS20170922_SV_HEK_SpikeP100_54ng_DDA
+    raw_file: CS20170922_SV_HEK_SpikeP100_54ng_DDA.raw
+    raw_path: data/PXD006722/raw/CS20170922_SV_HEK_SpikeP100_54ng_DDA.raw
+  - run_id: CS20170922_SV_HEK_SpikeP100_108ng_DDA
+    raw_file: CS20170922_SV_HEK_SpikeP100_108ng_DDA.raw
+    raw_path: data/PXD006722/raw/CS20170922_SV_HEK_SpikeP100_108ng_DDA.raw
+phase1:
+  validation_tsv: tools/synthetic_dda_mapping_validation/PXD006722_every_recovered_scan_validation.tsv
+  pass_policy: SOURCE_QUALIFIED_LIBRARY_SUBSET
+  min_source_qualified: 1
+  subset_label: SOURCE_QUALIFIED_LIBRARY_SUBSET
+fasta:
+  path: data/PXD006722/ground_truth/original_supplementary/UniProt.P100.PeptideProbes.20161107.fasta
+notes: >
+  Phase 1 subset pass on 161 library-joined PSMs. Full 5-file DDA queue uses
+  MSFragger; library representatives are not treated as whole-cohort truth.

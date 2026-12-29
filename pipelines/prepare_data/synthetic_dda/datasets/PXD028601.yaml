@@ -1,0 +1,26 @@
+accession: PXD028601
+pilot: true
+pilot_order: 1
+phase1_status: evaluate  # gate_phase1 decides pass/hold
+acquisition_status: ready  # Synthetic-DDA.raw checksum-verified
+fragmentation: HCD
+charge_range: [2, 6]
+peptide_length: [7, 30]
+identification: msfragger
+runs:
+  - run_id: Synthetic-DDA
+    raw_file: Synthetic-DDA.raw
+    raw_path: data/PXD028601/raw/Synthetic-DDA.raw
+phase1:
+  presence_tsv: tools/synthetic_dda_mapping_validation/PXD028601_seven_peptide_DDA_presence.tsv
+  native_truth_chain: tools/synthetic_dda_mapping_validation/resolution_round5/PXD028601_native_truth_chain.tsv
+  statistics_json: tools/synthetic_dda_mapping_validation/resolution_round5/PXD028601_statistics.json
+  pass_policy: SOURCE_QUALIFIED_NATIVE_SUBSET
+  min_source_qualified: 1
+  require_design_forms_covered: 7
+fasta:
+  build_from: design_peptides
+  design_tsv: tools/synthetic_dda_mapping_validation/PXD028601_seven_peptide_DDA_presence.tsv
+notes: >
+  Seven synthetic peptides; DDA only. Phase 1 uses round5 native MaxQuant→RAW
+  scan/charge validation. Fail/hold skips all Phase 2–6 processing.

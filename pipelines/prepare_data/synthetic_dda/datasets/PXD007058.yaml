@@ -1,0 +1,55 @@
+accession: PXD007058
+pilot: true
+pilot_order: 3
+phase1_status: evaluate
+acquisition_status: ready  # 79 RAW present; subset uses 10 HCDOT files
+fragmentation: HCD
+charge_range: [2, 6]
+peptide_length: [7, 30]
+identification: msfragger
+runs:
+  # Phase1 SOURCE_QUALIFIED_SUBSET is HCDOT-only (10 files). Other chemistries remain out of scope.
+  - run_id: SF_200217_pPeptideLibrary_pool1_HCDOT_rep1
+    raw_file: SF_200217_pPeptideLibrary_pool1_HCDOT_rep1.raw
+    raw_path: data/PXD007058/raw/SF_200217_pPeptideLibrary_pool1_HCDOT_rep1.raw
+  - run_id: SF_200217_pPeptideLibrary_pool1_HCDOT_rep2
+    raw_file: SF_200217_pPeptideLibrary_pool1_HCDOT_rep2.raw
+    raw_path: data/PXD007058/raw/SF_200217_pPeptideLibrary_pool1_HCDOT_rep2.raw
+  - run_id: SF_200217_pPeptideLibrary_pool2_HCDOT_rep1
+    raw_file: SF_200217_pPeptideLibrary_pool2_HCDOT_rep1.raw
+    raw_path: data/PXD007058/raw/SF_200217_pPeptideLibrary_pool2_HCDOT_rep1.raw
+  - run_id: SF_200217_pPeptideLibrary_pool2_HCDOT_rep2
+    raw_file: SF_200217_pPeptideLibrary_pool2_HCDOT_rep2.raw
+    raw_path: data/PXD007058/raw/SF_200217_pPeptideLibrary_pool2_HCDOT_rep2.raw
+  - run_id: SF_200217_pPeptideLibrary_pool3_HCDOT_rep1
+    raw_file: SF_200217_pPeptideLibrary_pool3_HCDOT_rep1.raw
+    raw_path: data/PXD007058/raw/SF_200217_pPeptideLibrary_pool3_HCDOT_rep1.raw
+  - run_id: SF_200217_pPeptideLibrary_pool3_HCDOT_rep2
+    raw_file: SF_200217_pPeptideLibrary_pool3_HCDOT_rep2.raw
+    raw_path: data/PXD007058/raw/SF_200217_pPeptideLibrary_pool3_HCDOT_rep2.raw
+  - run_id: SF_200217_pPeptideLibrary_pool4_HCDOT_rep1
+    raw_file: SF_200217_pPeptideLibrary_pool4_HCDOT_rep1.raw
+    raw_path: data/PXD007058/raw/SF_200217_pPeptideLibrary_pool4_HCDOT_rep1.raw
+  - run_id: SF_200217_pPeptideLibrary_pool4_HCDOT_rep2
+    raw_file: SF_200217_pPeptideLibrary_pool4_HCDOT_rep2.raw
+    raw_path: data/PXD007058/raw/SF_200217_pPeptideLibrary_pool4_HCDOT_rep2.raw
+  - run_id: SF_200217_pPeptideLibrary_pool5_HCDOT_rep1
+    raw_file: SF_200217_pPeptideLibrary_pool5_HCDOT_rep1.raw
+    raw_path: data/PXD007058/raw/SF_200217_pPeptideLibrary_pool5_HCDOT_rep1.raw
+  - run_id: SF_200217_pPeptideLibrary_pool5_HCDOT_rep2
+    raw_file: SF_200217_pPeptideLibrary_pool5_HCDOT_rep2.raw
+    raw_path: data/PXD007058/raw/SF_200217_pPeptideLibrary_pool5_HCDOT_rep2.raw
+phase1:
+  validation_tsv: tools/synthetic_dda_mapping_validation/PXD007058_every_recovered_scan_validation.tsv
+  pass_policy: SOURCE_QUALIFIED_SUBSET
+  subset_label: SOURCE_QUALIFIED_SUBSET
+  min_source_qualified: 1
+  exclude_statuses:
+    - SOURCE_MAPPING_VALID_CONTRACT_CHEMISTRY_REVIEW  # 200 other-chemistry omissions; not in HCDOT subset denominator
+fasta:
+  build_from: design_peptides
+  design_tsv: tools/synthetic_dda_mapping_validation/PXD007058_every_recovered_scan_validation.tsv
+notes: >
+  Phase1 subset pass on HCDOT SOURCE_QUALIFIED_SUBSET only. Full multi-chemistry
+  cohort remains hold until other-chemistry mapping and exports are complete.
+  Do not treat this subset as the full 175-form/191-site denominator.

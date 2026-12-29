@@ -1,0 +1,11 @@
+Copyright (c) 2026
+All rights reserved.
+
+This repository contains the analysis and plotting code for the accompanying
+phosphosite localization benchmark. Permission to copy, modify, or redistribute
+this code is reserved by the authors until a public open-source license is
+chosen.
+
+Third-party search engines, localization tools, pretrained models, and datasets
+remain under their original licenses. MSFragger additionally requires a license
+key from the vendor.

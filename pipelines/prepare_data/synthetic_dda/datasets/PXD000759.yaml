@@ -1,0 +1,317 @@
+accession: PXD000759
+pilot: false
+phase1_status: evaluate
+acquisition_status: ready
+fragmentation: HCD
+charge_range: [2, 6]
+peptide_length: [7, 30]
+identification: msfragger
+runs:
+  - run_id: lib01_direct
+    raw_file: lib01_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib01_direct.raw
+  - run_id: lib02_direct
+    raw_file: lib02_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib02_direct.raw
+  - run_id: lib03_direct
+    raw_file: lib03_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib03_direct.raw
+  - run_id: lib04_direct
+    raw_file: lib04_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib04_direct.raw
+  - run_id: lib05_direct
+    raw_file: lib05_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib05_direct.raw
+  - run_id: lib06_direct
+    raw_file: lib06_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib06_direct.raw
+  - run_id: lib07_direct
+    raw_file: lib07_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib07_direct.raw
+  - run_id: lib08_direct
+    raw_file: lib08_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib08_direct.raw
+  - run_id: lib09_direct
+    raw_file: lib09_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib09_direct.raw
+  - run_id: lib10_direct
+    raw_file: lib10_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib10_direct.raw
+  - run_id: lib11_direct
+    raw_file: lib11_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib11_direct.raw
+  - run_id: lib12_direct
+    raw_file: lib12_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib12_direct.raw
+  - run_id: lib13_direct
+    raw_file: lib13_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib13_direct.raw
+  - run_id: lib14_direct
+    raw_file: lib14_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib14_direct.raw
+  - run_id: lib15_direct
+    raw_file: lib15_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib15_direct.raw
+  - run_id: lib16_direct
+    raw_file: lib16_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib16_direct.raw
+  - run_id: lib17_direct
+    raw_file: lib17_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib17_direct.raw
+  - run_id: lib18_direct
+    raw_file: lib18_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib18_direct.raw
+  - run_id: lib19_direct
+    raw_file: lib19_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib19_direct.raw
+  - run_id: lib20_direct
+    raw_file: lib20_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib20_direct.raw
+  - run_id: lib21_direct
+    raw_file: lib21_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib21_direct.raw
+  - run_id: lib22_direct
+    raw_file: lib22_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib22_direct.raw
+  - run_id: lib23_direct
+    raw_file: lib23_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib23_direct.raw
+  - run_id: lib24_direct
+    raw_file: lib24_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib24_direct.raw
+  - run_id: lib25_direct
+    raw_file: lib25_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib25_direct.raw
+  - run_id: lib26_direct
+    raw_file: lib26_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib26_direct.raw
+  - run_id: lib27_direct
+    raw_file: lib27_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib27_direct.raw
+  - run_id: lib28_direct
+    raw_file: lib28_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib28_direct.raw
+  - run_id: lib29_direct
+    raw_file: lib29_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib29_direct.raw
+  - run_id: lib30_direct
+    raw_file: lib30_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib30_direct.raw
+  - run_id: lib31_direct
+    raw_file: lib31_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib31_direct.raw
+  - run_id: lib32_direct
+    raw_file: lib32_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib32_direct.raw
+  - run_id: lib33_direct
+    raw_file: lib33_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib33_direct.raw
+  - run_id: lib34_direct
+    raw_file: lib34_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib34_direct.raw
+  - run_id: lib35_direct
+    raw_file: lib35_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib35_direct.raw
+  - run_id: lib36_direct
+    raw_file: lib36_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib36_direct.raw
+  - run_id: lib37_direct
+    raw_file: lib37_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib37_direct.raw
+  - run_id: lib38_direct
+    raw_file: lib38_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib38_direct.raw
+  - run_id: lib39_direct
+    raw_file: lib39_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib39_direct.raw
+  - run_id: lib40_direct
+    raw_file: lib40_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib40_direct.raw
+  - run_id: lib41_direct
+    raw_file: lib41_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib41_direct.raw
+  - run_id: lib42_direct
+    raw_file: lib42_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib42_direct.raw
+  - run_id: lib43_direct
+    raw_file: lib43_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib43_direct.raw
+  - run_id: lib44_direct
+    raw_file: lib44_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib44_direct.raw
+  - run_id: lib45_direct
+    raw_file: lib45_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib45_direct.raw
+  - run_id: lib46_direct
+    raw_file: lib46_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib46_direct.raw
+  - run_id: lib47_direct
+    raw_file: lib47_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib47_direct.raw
+  - run_id: lib48_direct
+    raw_file: lib48_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib48_direct.raw
+  - run_id: lib49_direct
+    raw_file: lib49_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib49_direct.raw
+  - run_id: lib50_direct
+    raw_file: lib50_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib50_direct.raw
+  - run_id: lib51_direct
+    raw_file: lib51_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib51_direct.raw
+  - run_id: lib52_direct
+    raw_file: lib52_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib52_direct.raw
+  - run_id: lib53_direct
+    raw_file: lib53_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib53_direct.raw
+  - run_id: lib54_direct
+    raw_file: lib54_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib54_direct.raw
+  - run_id: lib55_direct
+    raw_file: lib55_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib55_direct.raw
+  - run_id: lib56_direct
+    raw_file: lib56_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib56_direct.raw
+  - run_id: lib57_direct
+    raw_file: lib57_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib57_direct.raw
+  - run_id: lib58_direct
+    raw_file: lib58_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib58_direct.raw
+  - run_id: lib59_direct
+    raw_file: lib59_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib59_direct.raw
+  - run_id: lib60_direct
+    raw_file: lib60_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib60_direct.raw
+  - run_id: lib61_direct
+    raw_file: lib61_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib61_direct.raw
+  - run_id: lib62_direct
+    raw_file: lib62_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib62_direct.raw
+  - run_id: lib63_direct
+    raw_file: lib63_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib63_direct.raw
+  - run_id: lib64_direct
+    raw_file: lib64_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib64_direct.raw
+  - run_id: lib65_direct
+    raw_file: lib65_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib65_direct.raw
+  - run_id: lib66_direct
+    raw_file: lib66_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib66_direct.raw
+  - run_id: lib67_direct
+    raw_file: lib67_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib67_direct.raw
+  - run_id: lib68_direct
+    raw_file: lib68_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib68_direct.raw
+  - run_id: lib69_direct
+    raw_file: lib69_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib69_direct.raw
+  - run_id: lib70_direct
+    raw_file: lib70_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib70_direct.raw
+  - run_id: lib71_direct
+    raw_file: lib71_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib71_direct.raw
+  - run_id: lib72_direct
+    raw_file: lib72_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib72_direct.raw
+  - run_id: lib73_direct
+    raw_file: lib73_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib73_direct.raw
+  - run_id: lib74_direct
+    raw_file: lib74_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib74_direct.raw
+  - run_id: lib75_direct
+    raw_file: lib75_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib75_direct.raw
+  - run_id: lib76_direct
+    raw_file: lib76_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib76_direct.raw
+  - run_id: lib77_direct
+    raw_file: lib77_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib77_direct.raw
+  - run_id: lib78_direct
+    raw_file: lib78_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib78_direct.raw
+  - run_id: lib79_direct
+    raw_file: lib79_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib79_direct.raw
+  - run_id: lib80_direct
+    raw_file: lib80_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib80_direct.raw
+  - run_id: lib81_direct
+    raw_file: lib81_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib81_direct.raw
+  - run_id: lib82_direct
+    raw_file: lib82_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib82_direct.raw
+  - run_id: lib83_direct
+    raw_file: lib83_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib83_direct.raw
+  - run_id: lib84_direct
+    raw_file: lib84_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib84_direct.raw
+  - run_id: lib85_direct
+    raw_file: lib85_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib85_direct.raw
+  - run_id: lib86_direct
+    raw_file: lib86_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib86_direct.raw
+  - run_id: lib87_direct
+    raw_file: lib87_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib87_direct.raw
+  - run_id: lib88_direct
+    raw_file: lib88_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib88_direct.raw
+  - run_id: lib89_direct
+    raw_file: lib89_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib89_direct.raw
+  - run_id: lib90_direct
+    raw_file: lib90_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib90_direct.raw
+  - run_id: lib91_direct
+    raw_file: lib91_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib91_direct.raw
+  - run_id: lib92_direct
+    raw_file: lib92_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib92_direct.raw
+  - run_id: lib93_direct
+    raw_file: lib93_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib93_direct.raw
+  - run_id: lib94_direct
+    raw_file: lib94_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib94_direct.raw
+  - run_id: lib95_direct
+    raw_file: lib95_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib95_direct.raw
+  - run_id: lib96_direct
+    raw_file: lib96_direct.raw
+    raw_path: data/PXD000759/raw/direct/lib96_direct.raw
+phase1:
+  validation_tsv: results/synthetic_dda_preprocess/resolution/PXD000759_SOURCE_QUALIFIED_SUBSET.tsv
+  pass_policy: SOURCE_QUALIFIED_SUBSET
+  subset_label: SOURCE_QUALIFIED_SUBSET
+  min_source_qualified: 1
+fasta:
+  build_from: design_peptides
+  design_tsv: results/synthetic_dda_preprocess/resolution/PXD000759_SOURCE_QUALIFIED_SUBSET.tsv
+notes: >
+  Acquisition complete: 96/96 direct RAW checksum-verified under data/PXD000759/raw/direct/
+  (network-fixed receipts). Phase1 SOURCE_QUALIFIED_SUBSET joins repository-audit
+  Marx design sites (true_site_evidence; 43107 forms) to audited PXD032908 Comet PIN
+  scan/charge contracts (171510 PSMs on 87 RAWs; 150735 STY≥2). Design sites are not
+  invented. Blockers remaining for full accuracy-benchmark promotion (not Phase1 gate):
+  (1) RAW/mzML scan presence still SCAN_NOT_RAW_VERIFIED; (2) all evidence stays
+  NOT_PROMOTED_PENDING_POOL_ALIAS_AND_RAW_SCAN_VALIDATION; (3) 9 direct RAWs have no
+  design-supported audit rows yet (lib20/34/37/48/64/73/77/81/91) but remain listed for
+  convert; (4) ~37GB / 96-run convert+MSFragger is heavy—use --smoke or staged convert
+  if needed. Full 96 listed because the audited direct cohort is complete; no size-based
+  run subsetting for freeze readiness.

@@ -1,0 +1,30 @@
+accession: PXD004573
+pilot: false
+phase1_status: evaluate
+acquisition_status: ready
+fragmentation: IDA
+charge_range: [2, 6]
+peptide_length: [7, 30]
+identification: msfragger
+runs:
+  # Author-deposited DDA library-generation PEAK mzXML (PRIDE PEAK; no matching WIFF).
+  # Local IDA Pmix A/B/C WIFF zips are different acquisitions and are excluded.
+  - run_id: 20121219_DP_ppeps_plate_mixes_c_75
+    raw_file: 20121219_DP_ppeps_plate_mixes_c_75.mzXML
+    raw_path: data/PXD004573/raw/pride_dda/20121219_DP_ppeps_plate_mixes_c_75.mzXML
+phase1:
+  validation_tsv: results/synthetic_dda_preprocess/resolution/PXD004573_SOURCE_QUALIFIED_DEPOSITED_MZXML_SUBSET.tsv
+  pass_policy: SOURCE_QUALIFIED_SUBSET
+  subset_label: SOURCE_QUALIFIED_SUBSET
+  min_source_qualified: 1
+  exclude_statuses:
+    - CONTRACT_CHEMISTRY_REVIEW
+fasta:
+  build_from: design_peptides
+  design_tsv: results/synthetic_dda_preprocess/resolution/PXD004573_SOURCE_QUALIFIED_DEPOSITED_MZXML_SUBSET.tsv
+notes: >
+  Phase1 subset pass on deposited TripleTOF mzXML scan/charge evidence from
+  dda_iprophet.pep.xml (71 exact-chemistry; 13 chemistry-review excluded).
+  PRIDE deposits this run as PEAK mzXML only; native WIFF was never deposited.
+  Local IDA Pmix water WIFF and all SWATH files remain out of this denominator.
+  Spectrum conversion must use mzXML→mgf/mzML (not ThermoRawFileParser).

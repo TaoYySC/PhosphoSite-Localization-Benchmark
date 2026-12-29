@@ -1,0 +1,61 @@
+accession: PXD014525
+pilot: false
+phase1_status: evaluate
+acquisition_status: ready
+fragmentation: HCD
+charge_range: [2, 6]
+peptide_length: [7, 30]
+identification: msfragger
+runs:
+  - run_id: 20181116_QE3_nLC3_AH_SA_PhosTest_DDA_1000xYeast-JPTstySig123_1
+    raw_file: 20181116_QE3_nLC3_AH_SA_PhosTest_DDA_1000xYeast-JPTstySig123_1.raw
+    raw_path: data/PXD014525/raw/20181116_QE3_nLC3_AH_SA_PhosTest_DDA_1000xYeast-JPTstySig123_1.raw
+  - run_id: 20181116_QE3_nLC3_AH_SA_PhosTest_DDA_1000xYeast-JPTstySig123_2
+    raw_file: 20181116_QE3_nLC3_AH_SA_PhosTest_DDA_1000xYeast-JPTstySig123_2.raw
+    raw_path: data/PXD014525/raw/20181116_QE3_nLC3_AH_SA_PhosTest_DDA_1000xYeast-JPTstySig123_2.raw
+  - run_id: 20181116_QE3_nLC3_AH_SA_PhosTest_DDA_1000xYeast-JPTstySig123_3
+    raw_file: 20181116_QE3_nLC3_AH_SA_PhosTest_DDA_1000xYeast-JPTstySig123_3.raw
+    raw_path: data/PXD014525/raw/20181116_QE3_nLC3_AH_SA_PhosTest_DDA_1000xYeast-JPTstySig123_3.raw
+  - run_id: 20181116_QE3_nLC3_AH_SA_PhosTest_DDA_100xYeast-JPTstySig123_1
+    raw_file: 20181116_QE3_nLC3_AH_SA_PhosTest_DDA_100xYeast-JPTstySig123_1.raw
+    raw_path: data/PXD014525/raw/20181116_QE3_nLC3_AH_SA_PhosTest_DDA_100xYeast-JPTstySig123_1.raw
+  - run_id: 20181116_QE3_nLC3_AH_SA_PhosTest_DDA_100xYeast-JPTstySig123_2
+    raw_file: 20181116_QE3_nLC3_AH_SA_PhosTest_DDA_100xYeast-JPTstySig123_2.raw
+    raw_path: data/PXD014525/raw/20181116_QE3_nLC3_AH_SA_PhosTest_DDA_100xYeast-JPTstySig123_2.raw
+  - run_id: 20181116_QE3_nLC3_AH_SA_PhosTest_DDA_100xYeast-JPTstySig123_3
+    raw_file: 20181116_QE3_nLC3_AH_SA_PhosTest_DDA_100xYeast-JPTstySig123_3.raw
+    raw_path: data/PXD014525/raw/20181116_QE3_nLC3_AH_SA_PhosTest_DDA_100xYeast-JPTstySig123_3.raw
+  - run_id: 20181116_QE3_nLC3_AH_SA_PhosTest_DDA_10xYeast-JPTstySig123_1
+    raw_file: 20181116_QE3_nLC3_AH_SA_PhosTest_DDA_10xYeast-JPTstySig123_1.raw
+    raw_path: data/PXD014525/raw/20181116_QE3_nLC3_AH_SA_PhosTest_DDA_10xYeast-JPTstySig123_1.raw
+  - run_id: 20181116_QE3_nLC3_AH_SA_PhosTest_DDA_10xYeast-JPTstySig123_2
+    raw_file: 20181116_QE3_nLC3_AH_SA_PhosTest_DDA_10xYeast-JPTstySig123_2.raw
+    raw_path: data/PXD014525/raw/20181116_QE3_nLC3_AH_SA_PhosTest_DDA_10xYeast-JPTstySig123_2.raw
+  - run_id: 20181116_QE3_nLC3_AH_SA_PhosTest_DDA_10xYeast-JPTstySig123_3
+    raw_file: 20181116_QE3_nLC3_AH_SA_PhosTest_DDA_10xYeast-JPTstySig123_3.raw
+    raw_path: data/PXD014525/raw/20181116_QE3_nLC3_AH_SA_PhosTest_DDA_10xYeast-JPTstySig123_3.raw
+  - run_id: 20181116_QE3_nLC3_AH_SA_PhosTest_DDA_1xYeast-JPTstySig123_1
+    raw_file: 20181116_QE3_nLC3_AH_SA_PhosTest_DDA_1xYeast-JPTstySig123_1.raw
+    raw_path: data/PXD014525/raw/20181116_QE3_nLC3_AH_SA_PhosTest_DDA_1xYeast-JPTstySig123_1.raw
+  - run_id: 20181116_QE3_nLC3_AH_SA_PhosTest_DDA_1xYeast-JPTstySig123_2
+    raw_file: 20181116_QE3_nLC3_AH_SA_PhosTest_DDA_1xYeast-JPTstySig123_2.raw
+    raw_path: data/PXD014525/raw/20181116_QE3_nLC3_AH_SA_PhosTest_DDA_1xYeast-JPTstySig123_2.raw
+  - run_id: 20181116_QE3_nLC3_AH_SA_PhosTest_DDA_1xYeast-JPTstySig123_3
+    raw_file: 20181116_QE3_nLC3_AH_SA_PhosTest_DDA_1xYeast-JPTstySig123_3.raw
+    raw_path: data/PXD014525/raw/20181116_QE3_nLC3_AH_SA_PhosTest_DDA_1xYeast-JPTstySig123_3.raw
+phase1:
+  validation_tsv: results/synthetic_dda_preprocess/resolution/PXD014525_SOURCE_QUALIFIED_SUBSET.tsv
+  pass_policy: SOURCE_QUALIFIED_SUBSET
+  subset_label: SOURCE_QUALIFIED_SUBSET
+  min_source_qualified: 1
+  exclude_statuses:
+    - DESIGN_MATCH_NON_AMBIGUOUS
+    - MULTI_PHOSPHO_REVIEW
+fasta:
+  build_from: design_peptides
+  design_tsv: results/synthetic_dda_preprocess/resolution/PXD014525_manufacturer_locked_design.tsv
+notes: >
+  Phase1 subset pass after MSFragger join to manufacturer-locked design (JPT 52/54 +
+  Sigma MSP1L S4/S7/S10). Deposited MaxQuant DDA archive has no PhosTest runs; DeepFLR
+  demo SigmaMix5 PSMs excluded. Denominator is PhosTest DDA search-derived subset, not
+  the full yeast-background cohort.
