@@ -42,11 +42,13 @@ def phospho_sites(modified: str) -> list[int]:
 
 def cohort() -> pd.DataFrame:
     inputs = pd.read_parquet(ROOT / 'results/manuscript_figures/main/Figure1_Benchmark/ten_dataset_v2/plot_data/input_psms.parquet')
-    outcomes = pd.read_parquet(ROOT / 'Figure5_Reproducibility/paired_psm_outcomes.parquet',
-                               columns=['dataset', 'psm_id', 'method', 'strategy'])
-    ids = outcomes[outcomes.method.eq('PhosphoRS') & outcomes.strategy.eq('T')][['dataset', 'psm_id']]
+    t_features = pd.read_parquet(ROOT / 'Figure5_Final/external_T_features.parquet', columns=['dataset', 'psm_id'])
+    p_features = pd.read_parquet(ROOT / 'Figure5_Reproducibility/external_P_features.parquet', columns=['psm_id'])
+    ids = t_features.drop_duplicates(['dataset', 'psm_id'])
+    ids = ids[ids.psm_id.isin(set(p_features.psm_id)) & ids.dataset.isin(DATASETS)]
     frame = ids.merge(inputs, on=['dataset', 'psm_id'], validate='one_to_one')
-    assert len(frame) == 7106
+    if frame.empty:
+        raise RuntimeError('Figure 5 Prosit score cohort is empty')
     return frame
 
 

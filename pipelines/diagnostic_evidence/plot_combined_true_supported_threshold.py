@@ -44,7 +44,7 @@ def main():
             bars = ax.barh(centers + (index - .5) * .31, values, height=.25,
                            color=color, label=dataset)
             ax.bar_label(bars, labels=[f'{value:,}' for value in values], padding=4)
-        ax.set(xlim=(0, XMAX), ylim=(1.46, -.46), xlabel='True-supported errors')
+        ax.set(xlim=(0, XMAX), ylim=(1.46, -.46), xlabel='Reference-supported errors')
         ax.set_yticks(centers, ['Original rule', 'Stricter rule'])
         ax.set_xticks(XTICKS)
         ax.xaxis.set_major_formatter(FuncFormatter(lambda value, _: f'{value / 1000:g}k' if value else '0'))

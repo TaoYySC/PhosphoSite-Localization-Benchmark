@@ -24,16 +24,12 @@ from pipelines.figures.nm_canvas import (
     add_axes_mm, annotate, colorbar, dataset_title, export_panel, foreground_by_luminance,
     heatmap_text, legend, panel_figure, set_category_ticks, style_axes,
 )
-from pipelines.figures.nm_config import DATASET_COLORS, DATASETS, METHODS_FIG4, ROOT
+from pipelines.figures.nm_config import DATASET_COLORS, DATASETS, METHODS_FIG4, ROOT, display_method
 
 RESULTS = ROOT / "results/unified_strict_accuracy/figure4"
 METHODS = METHODS_FIG4
 STRATEGIES = ("T", "P", "TP")
 GROUPS = ("G2", "G3")
-EXPECTED = {
-    tuple(key.split("|")): count
-    for key, count in json.loads((RESULTS / "inputs/cohort_summary.json").read_text())["heldout_g2_g3"].items()
-}
 OUTCOMES = ("Fully rescued", "Partially improved", "Unchanged", "Worsened")
 OUTCOME_COLORS = dict(zip(OUTCOMES, ("#2679A8", "#80B5D1", "#727D86", "#B55A32")))
 PANELS = (("PXD000138", "G2"), ("PXD031171", "G2"), ("PXD000138", "G3"), ("PXD031171", "G3"))
@@ -49,8 +45,16 @@ def rank_label(rank):
     return f"{int(value)}" if value.is_integer() else f"{value:.1f}"
 
 
+def heldout_counts():
+    return {
+        tuple(key.split("|")): count
+        for key, count in json.loads((RESULTS / "inputs/cohort_summary.json").read_text())["heldout_g2_g3"].items()
+    }
+
+
 def figure4a():
     results = pd.read_csv(RESULTS / "results/paired_accuracy.tsv", sep="\t")
+    expected = heldout_counts()
     norm = TwoSlopeNorm(vmin=-15, vcenter=0, vmax=65)
     cmap = LinearSegmentedColormap.from_list("combined_gain", ["#226B98", "#FFFFFF", "#BD6654"], N=257)
     fig, width, height = panel_figure("Figure4A")
@@ -60,7 +64,7 @@ def figure4a():
     ax.set(xlim=(-1.78, total), ylim=(len(METHODS), -2.35))
     ax.set_axis_off()
     for row, method in enumerate(METHODS):
-        annotate(ax, -1.78, row + 0.5, method, ha="left", fontsize=6)
+        annotate(ax, -1.78, row + 0.5, display_method(method), ha="left", fontsize=6)
     blocks = [((dataset, group), results[results.dataset.eq(dataset) & results.group.eq(group)])
               for dataset in DATASETS for group in GROUPS]
     for block, ((dataset, group), rows) in enumerate(blocks):
@@ -69,7 +73,7 @@ def figure4a():
         original = rows.groupby("method").original_accuracy.first()
         for column, title in enumerate(("Original", *STRATEGIES)):
             annotate(ax, offset + column + 0.5, -0.42, title, fontsize=5.5)
-        annotate(ax, offset + block_width / 2, -1.05, f"{group}  |  n = {EXPECTED[dataset, group]:,}", fontsize=6)
+        annotate(ax, offset + block_width / 2, -1.05, f"{group}  |  n = {expected[dataset, group]:,}", fontsize=6)
         if block % 2 == 0:
             left, right = offset, offset + 2 * block_width + block_gap
             ax.plot([left + 0.2, right - 0.2], [-1.42, -1.42], color="#9AA3AB", lw=0.5, clip_on=False)
@@ -273,7 +277,10 @@ def suppfigure4b():
                     edgecolor=color, hatch="///", linewidth=0.5, zorder=2)
             ax.barh(positions[1], values[1], height=0.53, color=color, zorder=2)
             ticks.extend(positions)
-            methods.extend([row.original_method, f"{row.enhanced_method} + {row.enhanced_source}"])
+            methods.extend([
+                display_method(row.original_method),
+                f"{display_method(row.enhanced_method)} + {row.enhanced_source}",
+            ])
             for position, value in zip(positions, values):
                 annotate(ax, value, position, f"  {value:.2f}%", ha="left")
             annotate(ax, 1.02, y + 0.5, f"{signed(row.difference_pp)} pp",

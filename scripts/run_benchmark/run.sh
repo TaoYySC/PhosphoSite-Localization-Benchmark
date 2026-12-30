@@ -25,9 +25,14 @@ case "$stage" in
     ;;
   localize)
     python pipelines/run_localizers/run_unified_rerun.py
+    bash pipelines/run_localizers/run_nine_tools.sh
+    ;;
+  merge)
+    python pipelines/localization_benchmark/merge_prosit_ptm.py
+    python pipelines/localization_benchmark/recompute_strict_accuracy.py
     ;;
   *)
-    echo "usage: bash scripts/run_benchmark/run.sh prepare|localize" >&2
+    echo "usage: bash scripts/run_benchmark/run.sh prepare|localize|merge" >&2
     exit 2
     ;;
 esac

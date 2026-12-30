@@ -188,7 +188,7 @@ def plot(data,peaks):
             selected=coords[membership]
             ax.vlines(i,selected.min(),selected.max(),color='#525A68')
             ax.scatter([i]*3,coords,c=np.where(membership,'#525A68','#DADCE1'),s=14)
-        ax.set(xticks=[],ylabel='Newly true-supported pairs',ylim=(-span*.28,span*1.22))
+        ax.set(xticks=[],ylabel='Newly reference-supported pairs',ylim=(-span*.28,span*1.22))
         ax.set_yticks([*coords[::-1],*np.linspace(0,span,4)],['E','P','T',*[f'{v:,.0f}' for v in np.linspace(0,span,4)]])
         save(ax,'recovery_intersections',dataset,'updated')
         mt=select(matrices)
@@ -216,27 +216,27 @@ def plot(data,peaks):
                 ax.add_patch(PathPatch(MplPath(pts,[1,4,4,4,2,4,4,4,79]),facecolor=COLORS[j],alpha=.7,edgecolor='white',linewidth=.4))
                 lhs[i]+=width;rhs[j]+=width
             ax.set(xlim=(0,1),ylim=(0,1),xticks=[0,1],xticklabels=['Baseline',code],ylabel='Fraction of pairs'); ax.spines['left'].set_visible(False);ax.set_yticks([])
-            ax.legend(handles=[plt.Rectangle((0,0),1,1,color=c,label=s) for s,c in zip(STATES,COLORS)],ncol=2,loc='upper center',bbox_to_anchor=(.5,-.12),frameon=False,fontsize=8)
+            ax.legend(handles=[plt.Rectangle((0,0),1,1,color=c,label=('Reference-supported' if s == 'True-supported' else s)) for s,c in zip(STATES,COLORS)],ncol=2,loc='upper center',bbox_to_anchor=(.5,-.12),frameon=False,fontsize=8)
             save(ax,f'evidence_flow_{code}',dataset,'new')
         fig,ax=plt.subplots(figsize=(6.2,3.6),layout='constrained')
         totals=np.asarray(totals); bottom=np.zeros(8)
         for i in [0,1,3,2]:
             fraction=100*totals[:,i]/totals.sum(axis=1)
-            ax.bar(ORDER,fraction,bottom=bottom,color=COLORS[i],label=STATES[i]); bottom+=fraction
+            ax.bar(ORDER,fraction,bottom=bottom,color=COLORS[i],label=('Reference-supported' if STATES[i] == 'True-supported' else STATES[i])); bottom+=fraction
         ax.legend(ncol=2,bbox_to_anchor=(.5,-.13),loc='upper center',frameon=False,fontsize=8)
         ax.set(ylabel='Candidate pairs (%)',ylim=(0,100)); save(ax,'evidence_state_composition',dataset,'updated')
         fig,ax=plt.subplots(figsize=(5.4,3.6),layout='constrained')
         values=np.asarray(heat[1:]).T
         im=ax.pcolormesh(np.arange(8),np.arange(5),values,vmin=0,vmax=100,cmap='Blues')
-        bar=fig.colorbar(im,ax=ax,label='True-supported (%)');bar.solids.set_rasterized(False)
+        bar=fig.colorbar(im,ax=ax,label='Reference-supported (%)');bar.solids.set_rasterized(False)
         for (i,j),v in np.ndenumerate(values): ax.text(j+.5,i+.5,f'{v:.1f}',ha='center',va='center',color='white' if v>65 else '#202B33',fontsize=8)
-        ax.set(xticks=np.arange(7)+.5,xticklabels=ORDER[1:],yticks=np.arange(4)+.5,yticklabels=STATES,ylabel='Baseline evidence'); ax.invert_yaxis()
+        ax.set(xticks=np.arange(7)+.5,xticklabels=ORDER[1:],yticks=np.arange(4)+.5,yticklabels=[('Reference-supported' if s == 'True-supported' else s) for s in STATES],ylabel='Baseline evidence'); ax.invert_yaxis()
         save(ax,'recovery_by_baseline_state',dataset,'new')
         fig,ax=plt.subplots(figsize=(5.2,3.3),layout='constrained')
         rows=select(recover).set_index('strategy').loc[ORDER[1:]]
         ax.bar(rows.index,rows.gained,label='Gained',color=COLORS[2]);ax.bar(rows.index,-rows.lost,label='Lost',color=COLORS[3])
         ax.scatter(rows.index,rows.net_gain,marker='D',c='#232B33',label='Net gain',zorder=3,s=19)
-        ax.axhline(0,color='#525A68',lw=.6);ax.set_ylabel('True-supported pairs');ax.legend(frameon=False)
+        ax.axhline(0,color='#525A68',lw=.6);ax.set_ylabel('Reference-supported pairs');ax.legend(frameon=False)
         save(ax,'net_true_supported_gain',dataset,'new')
         for rule in ['Original','Stricter']:
             fig,ax=plt.subplots(figsize=(5,3.4),layout='constrained')

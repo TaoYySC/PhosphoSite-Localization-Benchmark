@@ -5,26 +5,33 @@
 Document the summary and statistical tables that support the manuscript
 figures. The generated workbooks stay in the data root.
 
-## Required input files
+## Required inputs
 
-- Frozen accuracy, coverage and paired-statistics tables in `PHOSLOC_DATA`
+All paths are relative to `PHOSLOC_DATA`.
+
+- Frozen accuracy, coverage and paired-statistics tables
 - Method and dataset notes used to compile Table 1 and Supplementary Tables 1-5
 
 ## Dependencies
 
 - `phosloc` environment
 - `openpyxl` from `requirements/phosloc.txt`
+- `PYTHONPATH` including the repository root and `src/`
+- `PHOSLOC_DATA` set to the data root
 
 ## Execution commands
 
-This repository does not store the table-generation workbooks. After the
-figure analyses have written their summary tables, inspect the frozen outputs
-listed in `docs/reproducibility.md` and `docs/data_availability.md`.
+After the figure analyses have written their summary tables, compute the
+paired statistics with:
 
-## Expected outputs
+```bash
+python pipelines/statistics/paired_statistics.py
+```
+
+## Output locations
 
 Table 1 and Supplementary Tables 1-5 remain outside this repository, in the
-data-root manuscript table directory used for the paper.
+data-root manuscript table directory.
 
 ## Corresponding manuscript panels
 

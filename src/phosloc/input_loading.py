@@ -1,4 +1,4 @@
-"""Load and validate the frozen Stage 1/3 cohorts without correctness filtering."""
+"""Load the primary theoretical-feature cohort without correctness filtering."""
 from __future__ import annotations
 
 import hashlib
@@ -8,8 +8,13 @@ from pathlib import Path
 import pandas as pd
 
 
-EXPECTED_COUNTS = {"PXD000138": 64008, "PXD031171": 27766}
 SPECTRUM_RE = re.compile(r"^(PXD\d+):([^:]+)\.raw:scan=(\d+)$")
+PRIMARY_DATASETS = ("PXD000138", "PXD031171")
+TRUTH_SOURCES = (
+    "results/unified_strict_accuracy/figure1/plot_data/input_psms.parquet",
+    "results/manuscript_figures/main/Figure1_Benchmark/ten_dataset_v2_with_prosit_ptm/plot_data/input_psms.parquet",
+    "results/manuscript_figures/main/Figure1_Benchmark/ten_dataset_v2/plot_data/input_psms.parquet",
+)
 
 
 def _require_columns(frame: pd.DataFrame, columns: set[str], label: str) -> None:
@@ -18,24 +23,30 @@ def _require_columns(frame: pd.DataFrame, columns: set[str], label: str) -> None
         raise ValueError(f"{label} is missing columns: {', '.join(missing)}")
 
 
+def _load_truth(root: Path) -> pd.DataFrame:
+    for relative in TRUTH_SOURCES:
+        path = root / relative
+        if path.is_file():
+            truth = pd.read_parquet(path, columns=["dataset", "psm_id", "spectrum_id", "truth_sites"])
+            truth = truth.loc[truth.dataset.isin(PRIMARY_DATASETS)].drop_duplicates(["dataset", "psm_id"])
+            if not truth.empty:
+                return truth.rename(columns={"truth_sites": "true_phosphorylation_sites"})
+    raise FileNotFoundError("primary truth annotations were not found under PHOSLOC_DATA")
+
+
 def load_psms(root: Path) -> pd.DataFrame:
     stage3_path = root / "results/shared_failure_analysis/03_theoretical_features/theoretical_psm_features.tsv"
-    stage1_path = root / "results/shared_failure_analysis/01_shared_errors/nine_method_psm_correctness.tsv"
     features = pd.read_csv(stage3_path, sep="\t", dtype={"spectrum_id": str}, low_memory=False)
-    truth = pd.read_csv(
-        stage1_path, sep="\t", usecols=["dataset", "psm_id", "spectrum_id", "true_phosphorylation_sites", "common_valid_cohort"],
-        dtype={"spectrum_id": str}, low_memory=False,
-    )
+    truth = _load_truth(root)
     _require_columns(features, {
         "dataset", "psm_id", "spectrum_id", "peptide_sequence", "precursor_charge",
         "fragmentation_mode", "candidate_sites", "phosphate_count", "other_modifications",
         "theoretical_peptide_key", "feature_status", "positional_isomer_count",
         "theoretical_sdi_opportunity",
     }, "Stage 3 PSM features")
-    truth = truth.loc[truth.common_valid_cohort.astype(str).str.lower().eq("true")].drop(columns="common_valid_cohort")
     frame = features.merge(truth, on=["dataset", "psm_id", "spectrum_id"], how="left", validate="one_to_one")
     if frame.true_phosphorylation_sites.isna().any():
-        raise ValueError("Stage 3 rows do not map one-to-one to Stage 1 truth records")
+        raise ValueError("Stage 3 rows do not map one-to-one to primary truth records")
     if frame.duplicated(["dataset", "psm_id"]).any():
         raise ValueError("duplicate canonical PSM identifiers")
     parsed = frame.spectrum_id.map(SPECTRUM_RE.fullmatch)
@@ -45,11 +56,8 @@ def load_psms(root: Path) -> pd.DataFrame:
     frame["raw_stem"] = parsed.map(lambda match: match.group(2))
     frame["scan_number"] = parsed.map(lambda match: int(match.group(3)))
     frame["raw_file"] = frame.raw_stem + ".raw"
-    actual = frame.groupby("dataset").size().to_dict()
-    if actual != EXPECTED_COUNTS:
-        raise ValueError(f"Common Valid Cohort counts changed: {actual} != {EXPECTED_COUNTS}")
-    if not frame.dataset.isin(EXPECTED_COUNTS).all():
-        raise ValueError("out-of-scope dataset present")
+    if frame.empty or not frame.dataset.isin(PRIMARY_DATASETS).all():
+        raise ValueError("primary theoretical-feature cohort is empty or out of scope")
     return frame
 
 

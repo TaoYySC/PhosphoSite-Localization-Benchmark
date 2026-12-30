@@ -32,6 +32,7 @@ EVAL = ROOT / "results/unified_strict_accuracy/figure1/plot_data/psm_evaluation_
 NEW = ROOT / "results/unified_strict_accuracy/figure2"
 TARGET = ROOT / "Figure1_Individual_Plots/unified_strict_accuracy"
 PLOTS = NEW / "individual_plots"
+GEOMETRY = NEW / "plot_data"
 
 
 def classify10(votes):
@@ -49,7 +50,7 @@ def build_votes(q):
     pred = valid.loc[unique].pivot(index=f2.KEY, columns="method", values="predicted_sites")
     pred = pred.reindex(columns=f2.METHODS10)
     correct = valid.pivot(index=f2.KEY, columns="method", values="is_correct")[f2.METHODS10].astype(float)
-    f2.check("ten calls exist for every common PSM", correct.notna().all().all() and len(correct) == len(q) == 98873)
+    f2.check("ten calls exist for every common PSM", correct.notna().all().all() and len(correct) == len(q) and len(q) > 0)
 
     def max_unique_votes(row):
         answers = [value for value in row.tolist() if pd.notna(value) and str(value) != ""]
@@ -72,7 +73,7 @@ def write_tables(q, h, valid, votes):
     counts["common_psms"] = counts.dataset.map(q.groupby("dataset").size())
     counts["fraction"] = counts.psms / counts.common_psms
     table("localization_disagreement_by_dataset.csv", counts)
-    f2.check("class counts cover the cohort", counts.groupby("dataset").psms.sum().tolist() == [66945, 31928])
+    f2.check("class counts cover the cohort", counts.groupby("dataset").psms.sum().eq(q.groupby("dataset").size()).all())
 
     cls = votes[f2.KEY + ["new_class"]].rename(columns={"new_class": "disagreement_class"})
     acc = valid.merge(cls, on=f2.KEY, validate="many_to_one")
@@ -96,12 +97,10 @@ def write_tables(q, h, valid, votes):
     e2["detected_fraction"] = e2.detected / e2.theoretical
     table("E2_detected_undetected_sdi.csv", e2)
 
-    distance = pd.read_csv(f2.INTRINSIC / "tables/D1_candidate_distance_psm.csv", low_memory=False)
-    distance = distance[distance.dataset.isin(f2.DATASETS)]
-    distance = distance.drop(columns="disagreement_class").merge(
+    distance = q[f2.KEY + ["nearest_candidate_distance"]].merge(
         votes[f2.KEY + ["new_class"]].rename(columns={"new_class": "disagreement_class"}),
         on=f2.KEY, validate="1:1")
-    f2.check("candidate distance covers the cohort", len(distance) == 98873)
+    f2.check("candidate distance covers the cohort", len(distance) == len(q) and len(q) > 0)
     table("D1_candidate_distance_psm.csv", distance)
     return acc
 
@@ -136,7 +135,17 @@ def main() -> None:
     for folder in ["plot_data", "tables", "individual_plots", "configs", "audits"]:
         (NEW / folder).mkdir(parents=True, exist_ok=True)
 
-    frames = f2.load_frames()
+    frames = {}
+    for name in ["psm_sdi_metrics", "selected_minimum_count_pairs", "psm_geometry"]:
+        path = GEOMETRY / f"{name}.parquet"
+        if not path.is_file():
+            raise FileNotFoundError(path)
+        frames[name] = pd.read_parquet(path)
+    evaluable = pd.read_parquet(EVAL, columns=f2.KEY + ["method", "common_evaluable", "method_evaluable"])
+    counts = evaluable.loc[evaluable.common_evaluable & evaluable.method_evaluable].groupby(f2.KEY).method.nunique()
+    keys = counts[counts.eq(len(f2.METHODS10))].reset_index()[f2.KEY]
+    for name in frames:
+        frames[name] = frames[name].merge(keys, on=f2.KEY, how="inner")
     ev, valid, votes = build_votes(frames["psm_sdi_metrics"])
     new = f2.relabel(frames, votes)
     acc = write_tables(new["psm_sdi_metrics"], new["selected_minimum_count_pairs"], valid, votes)

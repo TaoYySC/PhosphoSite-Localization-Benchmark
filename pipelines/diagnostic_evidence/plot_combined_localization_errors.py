@@ -49,7 +49,8 @@ def main():
             for category, color in COLORS.items():
                 values = percentages[category].to_numpy()
                 ax.barh(positions, values, left=left, height=.31, color=color,
-                        edgecolor='white', linewidth=.35, label=category if index == 0 else None)
+                        edgecolor='white', linewidth=.35,
+                        label=('Reference-supported' if category == 'True-supported' else category) if index == 0 else None)
                 left += values
         ax.set(xlim=(0, 100), ylim=(len(METHODS)-.5, -.5),
                xlabel='Share of unique Top-1 errors', xticks=[0, 25, 50, 75, 100])

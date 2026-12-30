@@ -25,6 +25,7 @@ from pipelines.figures.nm_canvas import (
 from pipelines.figures.nm_config import (
     BOTTOM_MM, CLASS_COLORS, CLASS_ORDER, CLASS_SHORT, DATASET_COLORS, DATASETS,
     LEFT_MM, LONG_Y_MM, METHODS_NATIVE, RIGHT_MM, ROOT, ROTATED_X_MM, TOP_MM,
+    display_category,
 )
 
 F2 = ROOT / "results/unified_strict_accuracy/figure2"
@@ -226,7 +227,8 @@ def figure2g():
         for category, color in colors.items():
             values = percentages[category].to_numpy()
             ax.barh(positions, values, left=left, height=0.31, color=color,
-                    edgecolor="white", linewidth=0.3, label=category if index == 0 else None)
+                    edgecolor="white", linewidth=0.3,
+                    label=display_category(category) if index == 0 else None)
             left += values
     ax.set(xlim=(0, 100), ylim=(len(METHODS_NATIVE) - 0.5, -0.5), xlabel="Share of unique Top-1 errors")
     ax.set_xticks([0, 25, 50, 75, 100])
@@ -319,7 +321,7 @@ def suppfigure2f():
                        color=DATASET_COLORS[dataset], label=dataset)
         for bar, value in zip(bars, values):
             annotate(ax, value, bar.get_y() + bar.get_height() / 2, f"{value:,}", ha="left")
-    ax.set(xlim=(0, xmax), ylim=(1.46, -0.46), xlabel="True-supported errors")
+    ax.set(xlim=(0, xmax), ylim=(1.46, -0.46), xlabel="Reference-supported errors")
     ax.set_yticks(centers, ["Original rule", "Stricter rule"])
     ax.set_xticks([0, 5000, 10000, 15000] if xmax <= 19000 else np.arange(0, xmax + 1, 5000))
     ax.xaxis.set_major_formatter(FuncFormatter(lambda value, _: f"{value / 1000:g}k" if value else "0"))

@@ -1,8 +1,9 @@
-"""Rebuild Figure 4 T and P candidate features for PSMs added by Prosit-PTM.
+"""Build Figure 4 T and P candidate features for the current strict cohort.
 
-Archived PSMs keep the frozen candidate feature table. New PSMs use the same
-PhosphoRS query peaks, native StandardBY ladder, theoretical additions, and
-prediction matching. Both generators are checked against archived PSMs first.
+Feature values are computed from PhosphoRS query peaks, the native StandardBY
+ladder, theoretical additions, and prediction matching. Existing candidate
+feature tables may be reused for overlapping PSMs. Partition labels always
+come from the current cohort.
 """
 
 import sys
@@ -33,8 +34,8 @@ for name in ('OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS', 'MKL_NUM_THREADS'):
 import numpy as np
 import pandas as pd
 
-W = Path(__file__).resolve().parent
 ROOT = DATA
+W = ROOT / 'results/unified_strict_accuracy/figure4'
 MAIN = ROOT / 'results/manuscript_figures/main'
 TARGET = MAIN / 'Figure4_Targeted_Diagnostic_Information_Utilization'
 ARCHIVE = MAIN / 'Figure4_Condition_Dependent_Information_Utilization'
@@ -105,6 +106,7 @@ def index_xml(datasets):
         roots.extend([
             ROOT / f'results/nine_method_benchmark/input_revision_v2/runs/{dataset}/PhosphoRS',
             ROOT / f'results/nine_method_benchmark/unified_rerun_v1/runs/{dataset}/PhosphoRS',
+            ROOT / f'results/nine_method_benchmark/manuscript_rerun_v1/runs/{dataset}/PhosphoRS',
         ])
     for base in roots:
         if not base.exists():
@@ -234,26 +236,44 @@ def validate(kernel, blocks, payload):
     return checked
 
 
-def main():
-    CACHE.mkdir(parents=True, exist_ok=True)
-    blocks = json.loads((ARCHIVE / 'source_feature_definitions/blocks.json').read_text())
-    p_terms = blocks['P_mass'] + blocks['P_intensity'] + blocks['MP']
-    t_terms = blocks['T'] + blocks['MT']
-    kernel = load_kernel()
-    payload = pickle.load((DEV / 'payload.pkl').open('rb'))
-    checked = validate(kernel, blocks, payload)
-    print('archived feature validation', checked, flush=True)
+def reusable_features(needed):
+    frames = []
+    sources = [
+        ARCHIVE / 'source_feature_definitions/candidate_features.parquet',
+        ROOT / 'Figure4_Prosit_Workspace/inputs/added_candidate_features.parquet',
+        W / 'inputs/added_candidate_features.parquet',
+        W / 'inputs/candidate_features.parquet',
+    ]
+    for path in sources:
+        if not path.is_file():
+            continue
+        frame = pd.read_parquet(path)
+        missing = [column for column in needed if column not in frame.columns]
+        if missing:
+            continue
+        frames.append(frame[needed])
+    if not frames:
+        return pd.DataFrame(columns=needed)
+    features = pd.concat(frames, ignore_index=True)
+    features['site'] = features.site.astype(str)
+    return features.drop_duplicates([K, 'site'], keep='last')
 
-    cohort = pd.read_parquet(W / 'inputs/cohort.parquet')
-    added = pd.read_parquet(W / 'inputs/added_psms.parquet')
-    needed = ['fold', 'partition', 'group', 'leakage_cluster', 'true_position']
-    missing_meta = [column for column in needed if column not in added.columns]
-    if missing_meta:
-        added = added.merge(cohort[['dataset', 'psm_id', *missing_meta]], on=['dataset', 'psm_id'], validate='1:1')
-    assert added.psm_id.isin(set(cohort.psm_id)).all()
+
+def apply_cohort_metadata(features, cohort):
+    meta = cohort[['dataset', K, 'true_position', 'leakage_cluster', 'group', 'partition', 'fold']].copy()
+    meta['true_position'] = meta.true_position.astype(str)
+    keep = [column for column in features.columns if column not in meta.columns or column in (K,)]
+    merged = features[keep].merge(meta, on=K, validate='many_to_one')
+    return merged
+
+
+def compute_missing(added, p_terms, kernel):
+    if added.empty:
+        return pd.DataFrame(), pd.DataFrame()
     xml_index = index_xml(['PXD000138', 'PXD031171'])
     missing = sorted(set(added.spectrum_id) - set(xml_index))
-    assert not missing, missing[:5]
+    if missing:
+        raise RuntimeError(f'missing PhosphoRS XML for {missing[:5]}')
     jobs = {}
     for row in added.itertuples(index=False):
         jobs.setdefault(xml_index[row.spectrum_id], set()).add(row.spectrum_id)
@@ -265,8 +285,6 @@ def main():
     for xml, records in exported:
         annotations.update(records)
         queries.update({sid: query for sid, query in xml_queries(xml).items() if sid in jobs[xml]})
-    print('annotated spectra', len(annotations), flush=True)
-
     frames = []
     coverage = []
     for dataset, group in added.groupby('dataset', sort=True):
@@ -287,22 +305,40 @@ def main():
                 flr_valid=bool(built.P_flr_valid.all()) if 'P_flr_valid' in built else False,
                 ms_valid=bool(built.P_ms_valid.all()) if 'P_ms_valid' in built else False,
                 flr_in_manifest=all((row.psm_id, site) in flr for site in str(row.candidate_sites).split(';'))))
-        print(dataset, 'features', len(group), flush=True)
-    features = pd.concat(frames, ignore_index=True)
-    assert not features.duplicated([K, 'site']).any()
-    assert features.groupby(K).site.nunique().eq(
-        added.set_index(K).candidate_sites.str.split(';').str.len()).all()
+        print(dataset, 'computed', len(group), flush=True)
+    return pd.concat(frames, ignore_index=True), pd.DataFrame(coverage)
+
+
+def main():
+    CACHE.mkdir(parents=True, exist_ok=True)
+    blocks = json.loads((ARCHIVE / 'source_feature_definitions/blocks.json').read_text())
+    p_terms = blocks['P_mass'] + blocks['P_intensity'] + blocks['MP']
+    t_terms = blocks['T'] + blocks['MT']
     used = t_terms + p_terms
+    needed = [K, 'site', 'dataset', *used]
+    kernel = load_kernel()
+    cohort = pd.read_parquet(W / 'inputs/cohort.parquet')
+    reused = reusable_features(needed)
+    reused = reused[reused[K].isin(set(cohort[K]))]
+    missing_ids = set(cohort[K]) - set(reused[K])
+    added = cohort[cohort[K].isin(missing_ids)].copy()
+    print('reused PSMs', reused[K].nunique(), 'to compute', len(added), flush=True)
+    computed, audit = compute_missing(added, p_terms, kernel)
+    pieces = [frame for frame in (reused, computed) if frame is not None and len(frame)]
+    if not pieces:
+        raise RuntimeError('Figure 4 candidate features are empty')
+    features = pd.concat(pieces, ignore_index=True)
+    features = apply_cohort_metadata(features, cohort)
+    assert not features.duplicated([K, 'site']).any()
+    assert features[K].nunique() == len(cohort)
     assert np.isfinite(features[used].to_numpy(float)).all()
-    features.to_parquet(W / 'inputs/added_candidate_features.parquet', index=False)
-    audit = pd.DataFrame(coverage)
-    audit.to_csv(W / 'inputs/added_prediction_coverage.tsv', sep='\t', index=False)
+    features.to_parquet(W / 'inputs/candidate_features.parquet', index=False)
+    if len(audit):
+        audit.to_csv(W / 'inputs/prediction_coverage.tsv', sep='\t', index=False)
     summary = dict(
-        validated_archived_psms=checked,
-        added_psms=int(added.psm_id.nunique()),
-        added_candidates=int(len(features)),
-        prediction_valid=audit.groupby('dataset')[['p3_valid', 'flr_valid', 'ms_valid', 'flr_in_manifest']].mean()
-        .rename_axis('dataset').reset_index().to_dict(orient='records'),
+        reused_psms=int(reused[K].nunique()),
+        computed_psms=int(added[K].nunique()) if len(added) else 0,
+        candidate_rows=int(len(features)),
     )
     (W / 'inputs/feature_summary.json').write_text(json.dumps(summary, indent=2))
     print(json.dumps(summary, indent=2), flush=True)

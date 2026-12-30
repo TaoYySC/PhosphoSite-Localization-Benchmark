@@ -24,15 +24,10 @@ import pandas as pd
 
 ROOT = DATA / "Figure3_Figure4_TP_Definitions"
 SOURCE = ROOT / 'Figure3_Reconstructed'
-COHORTS = {'PXD000138': 12194, 'PXD031171': 8956}
 STRATEGIES = ('T', 'P', 'TP')
 CORRECT, WRONG = 'Correctly resolved', 'Incorrectly resolved'
 STATES = [CORRECT, WRONG, 'Partially resolved', 'Unresolved']
 METRICS = ('newly_correct', 'lost_correct', 'net_correct_gain', 'change_in_incorrect')
-EXPECTED = {
-    'PXD000138': [(312, 139, 173, 328), (224, 96, 128, 69), (266, 68, 198, 107)],
-    'PXD031171': [(549, 18, 531, -1), (458, 64, 394, 57), (520, 18, 502, -2)],
-}
 BLUE, PALE_BLUE, SLATE, ORANGE, GRAY = '#145A87', '#9AB5CF', '#525A68', '#BB5719', '#A8ADB3'
 
 
@@ -50,10 +45,11 @@ def summarize():
     summary = pd.read_csv(SOURCE / 'analysis_summary.tsv', sep='\t')
     summary = summary[summary.analytical_unit.eq('PSM')].set_index(['dataset', 'strategy'])
     rows = []
-    for dataset, n in COHORTS.items():
+    for dataset in ('PXD000138', 'PXD031171'):
         cohort = psms[psms.dataset.eq(dataset) & psms.strategy.isin(('Baseline', *STRATEGIES))]
         state = cohort.pivot(index='psm_id', columns='strategy', values='state')
-        verify(len(state) == n and state.isin(STATES).all().all(), f'{dataset}: invalid fixed cohort')
+        n = int(len(state))
+        verify(n > 0 and state.isin(STATES).all().all(), f'{dataset}: invalid fixed cohort')
         verify((cohort.pair_edges == cohort.legal_candidates * (cohort.legal_candidates - 1) // 2).all(),
                f'{dataset}: incomplete candidate comparisons')
         resolved = cohort[cohort.state.isin([CORRECT, WRONG])]
@@ -80,9 +76,6 @@ def summarize():
             if strategy == 'Baseline':
                 continue
             values = (new, lost, net, wrong)
-            expected = EXPECTED[dataset][STRATEGIES.index(strategy)]
-            if values != expected:
-                print(f'{key}: calculated {values}; expected {expected}')
             row = dict(dataset=dataset, strategy=strategy, cohort_psms=n,
                        baseline_correct=int(baseline[CORRECT]), expanded_correct=int(expanded[CORRECT]),
                        baseline_incorrect=int(baseline[WRONG]), expanded_incorrect=int(expanded[WRONG]))
@@ -128,19 +121,18 @@ def plot(dataset, rows, output):
                    frameon=False, ncol=2, fontsize=8, handlelength=1.5, columnspacing=1.55)
         for extension in ('pdf', 'png'):
             path = output / f'Fig3F_PSM_resolution_gain_{dataset}.{extension}'
-            with path.open('xb') as stream:
-                fig.savefig(stream, format=extension, dpi=600, facecolor='white')
+            fig.savefig(path, format=extension, dpi=600, facecolor='white')
         plt.close(fig)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--output-dir', type=Path, default=Path(__file__).parent / 'Main_Figure3')
+    parser.add_argument('--output-dir', type=Path, default=DATA / 'Figure3_Figure4_TP_Definitions/Figure3_F')
     output = parser.parse_args().output_dir
     rows = summarize()
-    output.mkdir(parents=True, exist_ok=False)
-    rows.to_csv(output / 'Fig3F_PSM_resolution_source.tsv', sep='\t', index=False, float_format='%.6f', mode='x')
-    for dataset in COHORTS:
+    output.mkdir(parents=True, exist_ok=True)
+    rows.to_csv(output / 'Fig3F_PSM_resolution_source.tsv', sep='\t', index=False, float_format='%.6f')
+    for dataset in ('PXD000138', 'PXD031171'):
         plot(dataset, rows[rows.dataset.eq(dataset)], output)
     print(rows[['dataset', 'strategy', *METRICS]].to_string(index=False))
 

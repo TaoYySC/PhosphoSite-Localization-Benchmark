@@ -208,7 +208,7 @@ def main():
             assert len(g)==len(base)
         # Retained overlap convention uses physical IDs once per PSM across all pair contexts.
         evidence=pd.read_parquet(SRC/'peak_evidence.parquet').query('dataset == @dataset and strategy in ["T","P","Baseline"]')
-        archived=pd.read_csv('Figure3_Updated/tables/jaccard.tsv',sep='\t').query('dataset == @dataset and source_a == "T" and source_b == "P"')
+        archived=pd.read_csv(DATA_ROOT / 'Figure3_Figure4_TP_Definitions/Figure3_Updated/tables/jaccard.tsv',sep='\t').query('dataset == @dataset and source_a == "T" and source_b == "P"')
         # Legacy physical overlap includes rounded coordinate in its key. Test identifiers by direct reconstruction below.
         overlap=[]
         for identity,columns in [('physical_peak',['psm_id','peak_id']),('side_cleavage',[*KEY,'side','cleavage']),('true_supported_pair',KEY)]:

@@ -5,7 +5,7 @@
 | Core algorithm code | Yes | Optional archival copy |
 | Preprocessing, analysis and plotting scripts | Yes | Optional archival copy |
 | Configuration files | Yes | Optional archival copy |
-| Small notation example | Yes | Optional |
+| In-code parser example | Yes | Optional |
 | Manuscript summary tables | No | Data root; archive with the paper |
 | Original RAW files | No | PRIDE or iProX |
 | Complete candidate score matrices | No | Data root |

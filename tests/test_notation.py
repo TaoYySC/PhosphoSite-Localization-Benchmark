@@ -16,6 +16,20 @@ class NotationTests(unittest.TestCase):
         self.assertEqual(other, [])
         self.assertTrue(valid(seq, sites))
 
+    def test_plain_modification(self):
+        seq, sites, other = notation("AAAS[Phospho (STY)]AA", "plain")
+        self.assertEqual(seq, "AAASAA")
+        self.assertEqual(sites, [4])
+        self.assertEqual(other, [])
+        self.assertTrue(valid(seq, sites))
+
+    def test_hash_site(self):
+        seq, sites, other = notation("AAAS#AA", "hash")
+        self.assertEqual(seq, "AAASAA")
+        self.assertEqual(sites, [4])
+        self.assertEqual(other, [])
+        self.assertTrue(valid(seq, sites))
+
     def test_rejects_non_sty_site(self):
         self.assertFalse(valid("AAAAAAA", [4]))
 

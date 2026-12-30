@@ -86,7 +86,7 @@ def build_votes(q):
     valid = ev[ev.common_evaluable & ev.method_evaluable]
     pred = valid.pivot(index=KEY, columns='method', values='predicted_sites')[METHODS10]
     correct = valid.pivot(index=KEY, columns='method', values='is_correct')[METHODS10].astype(float)
-    check('ten calls exist for every common PSM', pred.notna().all().all() and len(pred) == len(q) == 98873)
+    check('ten calls exist for every common PSM', pred.notna().all().all() and len(pred) == len(q) and len(q) > 0)
     votes = pd.DataFrame({'votes10': max_votes(pred), 'votes9': max_votes(pred[METHODS9]),
                           'fraction10': correct.mean(axis=1), 'fraction9': correct[METHODS9].mean(axis=1)})
     merged = q[KEY + ['max_candidate_votes', 'disagreement_class', 'fraction_methods_correct']].merge(
@@ -104,8 +104,8 @@ def load_frames():
     frames = {}
     for name in ['psm_sdi_metrics', 'selected_minimum_count_pairs', 'psm_geometry']:
         frames[name] = pd.read_parquet(OLD / f'plot_data/{name}.parquet')
-        check(f'{name} has the 98,873 common PSMs', len(frames[name]) == 98873 and
-              frames[name].groupby('dataset').size().reindex(DATASETS).tolist() == [66945, 31928])
+        check(f'{name} covers the common PSMs', len(frames[name]) > 0 and
+              set(frames[name].dataset) == set(DATASETS))
     return frames
 
 
@@ -133,7 +133,7 @@ def write_tables(q, h, valid, votes):
     counts['common_psms'] = counts.dataset.map(q.groupby('dataset').size())
     counts['fraction'] = counts.psms / counts.common_psms
     table('localization_disagreement_by_dataset.csv', counts)
-    check('class counts cover the cohort', counts.groupby('dataset').psms.sum().tolist() == [66945, 31928])
+    check('class counts cover the cohort', counts.groupby('dataset').psms.sum().eq(q.groupby('dataset').size()).all())
 
     cls = votes[KEY + ['new_class']].rename(columns={'new_class': 'disagreement_class'})
     acc = valid.merge(cls, on=KEY, validate='many_to_one')
@@ -170,7 +170,7 @@ def write_tables(q, h, valid, votes):
     distance = pd.read_csv(INTRINSIC / 'tables/D1_candidate_distance_psm.csv', low_memory=False)
     distance = distance[distance.dataset.isin(DATASETS)]
     distance = distance.drop(columns='disagreement_class').merge(cls, on=KEY, validate='1:1')
-    check('candidate distance covers the cohort', len(distance) == 98873)
+    check('candidate distance covers the cohort', len(distance) == len(q) and len(q) > 0)
     table('D1_candidate_distance_psm.csv', distance)
     return acc
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Parse the example phosphopeptide strings and print sequence, sites and validity."""
+"""Parse in-code phosphopeptide strings and print sequence, sites and validity."""
 
 from __future__ import annotations
 
@@ -12,12 +12,15 @@ sys.path.insert(0, str(ROOT / "src"))
 from phosloc.notation import notation, valid
 
 
+SAMPLES = (
+    ("encoded", "AAAsYAA"),
+    ("plain", "AAAS[Phospho (STY)]AA"),
+    ("hash", "AAAS#AA"),
+)
+
+
 def main() -> None:
-    source = Path(__file__).resolve().parent / "input" / "notation.txt"
-    for line in source.read_text(encoding="utf-8").splitlines():
-        if not line.strip():
-            continue
-        kind, text = line.split("\t", 1)
+    for kind, text in SAMPLES:
         seq, sites, _other = notation(text, kind)
         site_text = ",".join(str(site) for site in sites)
         print(f"{kind}\t{seq}\t{site_text}\t{valid(seq, sites)}")

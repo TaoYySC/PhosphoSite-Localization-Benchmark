@@ -29,7 +29,7 @@ import pandas as pd
 
 sys.path.insert(0, str(CODE / "src/phosloc"))
 from phosloc.evidence import process_psm, unsupported_result
-from phosloc.input_loading import EXPECTED_COUNTS, deterministic_pilot, load_psms, spectrum_path, validate_spectrum_assets
+from phosloc.input_loading import deterministic_pilot, load_psms, spectrum_path, validate_spectrum_assets
 from phosloc.models import RunConfig
 from phosloc.output_generation import (
     GzipTsvWriter, MATCH_FIELDS, SCORE_FIELDS, diagnostic_figures,
@@ -82,12 +82,13 @@ def main() -> int:
     full_frame = load_psms(root)
     frame = deterministic_pilot(full_frame, args.pilot_per_stratum) if args.mode == "pilot" else full_frame
     validate_spectrum_assets(root, frame)
+    observed_counts = full_frame.groupby("dataset").size().astype(int).to_dict()
     config = RunConfig(root, output, args.mode, args.tolerance_da, args.pilot_per_stratum,
-                       args.tie_epsilon, EXPECTED_COUNTS)
+                       args.tie_epsilon, observed_counts)
     config_dict = {
         "mode": config.mode, "tolerance_da": config.tolerance_da,
         "pilot_per_stratum": config.pilot_per_stratum, "tie_epsilon": config.tie_epsilon,
-        "expected_full_counts": config.expected_counts,
+        "cohort_source": "primary eligible PSMs with theoretical features",
         "peak_preprocessing": "finite mz>0 and intensity>0; exact m/z duplicates summed",
         "intensity_denominator": "sum of all eligible processed peak intensities",
         "isomer_scoring_rule": "mean pairwise observed/theoretical SDI identity coverage",

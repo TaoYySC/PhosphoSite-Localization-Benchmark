@@ -149,7 +149,7 @@ def draw_e(fig, grid, validation, sensitivity):
         for y, rule, color in [(3 - i * 2.5, 'original', COLORS[3]), (2 - i * 2.5, 'stricter', '#88ACC6')]:
             ax.barh(y, row[rule], color=color, height=.62)
             ax.text(row[rule]+320, y, f'{int(row[rule]):,}', va='center', fontsize=8)
-    ax.set(xlim=(0, 18700), ylim=(-1.0, 3.55), xlabel='True-supported errors', yticks=[2.5, 0], yticklabels=DATASETS)
+    ax.set(xlim=(0, 18700), ylim=(-1.0, 3.55), xlabel='Reference-supported errors', yticks=[2.5, 0], yticklabels=DATASETS)
     ax.set_xticks([0, 5000, 10000, 15000], ['0', '5k', '10k', '15k'])
     ax.legend(handles=[Patch(color=COLORS[3], label='Original'), Patch(color='#88ACC6', label='Stricter')],
               frameon=False, loc='lower right', fontsize=8)
@@ -177,7 +177,7 @@ def draw_f(fig, spec, counts):
         ax.spines['bottom'].set_bounds(0, 100)
         ax.set_title(f'F  Localization failures  |  {dataset}', loc='left', weight='bold')
     legend = fig.add_subplot(nested[1, :]); legend.axis('off')
-    legend.legend(handles=[Patch(facecolor=color, label=category) for category, color in zip(CLASSES, COLORS)],
+    legend.legend(handles=[Patch(facecolor=color, label=('Reference-supported' if category == 'True-supported' else category)) for category, color in zip(CLASSES, COLORS)],
                   loc='center', ncol=4, frameon=False, fontsize=9)
 
 

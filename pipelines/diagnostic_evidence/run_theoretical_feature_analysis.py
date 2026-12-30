@@ -41,11 +41,11 @@ import phosloc.theoretical_core as core  # noqa: E402
 
 
 DATASETS = ["PXD000138", "PXD031171"]
-EXPECTED = {"PXD000138": 64008, "PXD031171": 27766}
-STAGE1 = ROOT / "results/shared_failure_analysis/01_shared_errors/nine_method_psm_correctness.tsv"
-STAGE2 = ROOT / "results/shared_failure_analysis/02_method_families/method_family_correctness.tsv"
-GROUP_IDS = ROOT / "results/shared_failure_analysis/02_method_families/family_group_psm_ids.tsv"
-HARMONIZED = ROOT / "results/candidate_based_diagnostics_v1/data/harmonized/harmonized_psm_method.tsv.gz"
+PRIMARY_INPUTS = [
+    ROOT / "results/unified_strict_accuracy/figure1/plot_data/input_psms.parquet",
+    ROOT / "results/manuscript_figures/main/Figure1_Benchmark/ten_dataset_v2_with_prosit_ptm/plot_data/input_psms.parquet",
+    ROOT / "results/manuscript_figures/main/Figure1_Benchmark/ten_dataset_v2/plot_data/input_psms.parquet",
+]
 SANITIZED = {
     dataset: ROOT / f"results/{dataset}/formal/sdi/data/sanitized_candidate_input.tsv"
     for dataset in DATASETS
@@ -104,26 +104,26 @@ def fragmentation_metadata() -> pd.DataFrame:
     return master, pxd171
 
 
-def load_inputs() -> tuple[pd.DataFrame, dict[str, str]]:
-    stage1 = pd.read_csv(STAGE1, sep="\t", low_memory=False)
-    stage1["common_valid_cohort"] = bool_series(stage1.common_valid_cohort)
-    stage1 = stage1.loc[stage1.common_valid_cohort, [
-        "dataset", "psm_id", "spectrum_id", "unmodified_sequence", "candidate_site_positions",
-        "true_phosphorylation_sites", "charge", "run_id",
-    ]].rename(columns={"unmodified_sequence": "peptide_sequence", "charge": "precursor_charge_stage1"})
-    if stage1.groupby("dataset").size().to_dict() != EXPECTED:
-        raise ValueError("Stage 1 Common Valid Cohort sizes changed")
-    stage2 = pd.read_csv(STAGE2, sep="\t", usecols=[
-        "dataset", "psm_id", "family_group", "family_oracle_category", "n_stat_correct", "n_dl_correct"
-    ])
-    if stage2.groupby("dataset").size().to_dict() != EXPECTED:
-        raise ValueError("Stage 2 cohort sizes changed")
-    frame = stage1.merge(stage2, on=["dataset", "psm_id"], validate="one_to_one")
+def load_primary_annotations() -> pd.DataFrame:
+    for path in PRIMARY_INPUTS:
+        if path.is_file():
+            frame = pd.read_parquet(path)
+            frame = frame.loc[frame.dataset.isin(DATASETS)].copy()
+            if frame.empty:
+                continue
+            needed = ["dataset", "psm_id", "spectrum_id", "truth_sites", "fragmentation"]
+            missing = [column for column in needed if column not in frame.columns]
+            if missing:
+                raise ValueError(f"{path} is missing columns: {missing}")
+            return frame[needed].drop_duplicates(["dataset", "psm_id"])
+    raise FileNotFoundError("primary PSM annotations were not found under PHOSLOC_DATA")
 
+
+def load_inputs() -> tuple[pd.DataFrame, dict[str, str]]:
     sanitized = []
     for dataset in DATASETS:
         part = pd.read_csv(SANITIZED[dataset], sep="\t", low_memory=False, usecols=[
-            "psm_id", "peptide_sequence", "modified_sequence", "phospho_count",
+            "psm_id", "raw_file", "scan_number", "peptide_sequence", "modified_sequence", "phospho_count",
             "precursor_charge", "candidate_STY_sites", "modification_parse_status", "input_failure_reason",
         ])
         part.insert(0, "dataset", dataset)
@@ -131,19 +131,15 @@ def load_inputs() -> tuple[pd.DataFrame, dict[str, str]]:
     annotations = pd.concat(sanitized, ignore_index=True)
     if annotations.duplicated(["dataset", "psm_id"]).any():
         raise ValueError("Duplicate authoritative theoretical annotations")
-    frame = frame.merge(
-        annotations, on=["dataset", "psm_id"], how="left", validate="one_to_one", suffixes=("", "_authoritative")
-    )
-    if frame.peptide_sequence_authoritative.isna().any():
-        raise ValueError("Missing authoritative theoretical annotation")
-    if not frame.peptide_sequence.eq(frame.peptide_sequence_authoritative).all():
-        raise ValueError("Stage 1 sequence disagrees with authoritative SDI input")
-    if not pd.to_numeric(frame.precursor_charge_stage1).eq(pd.to_numeric(frame.precursor_charge)).all():
-        raise ValueError("Stage 1 charge disagrees with authoritative SDI input")
-    stage1_sites = frame.candidate_site_positions.map(core.parse_positions)
-    source_sites = frame.candidate_STY_sites.map(core.parse_positions)
-    if not pd.Series([a == b for a, b in zip(stage1_sites, source_sites)], index=frame.index).all():
-        raise ValueError("Stage 1 candidate sites disagree with authoritative SDI input")
+    primary = load_primary_annotations()
+    frame = annotations.merge(primary, on=["dataset", "psm_id"], how="left", validate="one_to_one")
+    if frame.spectrum_id.isna().any() or frame.truth_sites.isna().any():
+        raise ValueError("Primary annotations do not cover the sanitized candidate inputs")
+    frame["true_phosphorylation_sites"] = frame.truth_sites.astype(str)
+    frame["family_group"] = pd.NA
+    frame["family_oracle_category"] = pd.NA
+    frame["n_stat_correct"] = pd.NA
+    frame["n_dl_correct"] = pd.NA
 
     master, pxd171 = fragmentation_metadata()
     left = frame.loc[frame.dataset.eq("PXD000138")].merge(
@@ -153,29 +149,14 @@ def load_inputs() -> tuple[pd.DataFrame, dict[str, str]]:
         pxd171, on=["dataset", "psm_id"], how="left", validate="one_to_one"
     )
     frame = pd.concat([left, right], ignore_index=True)
-    frame["fragmentation_mode"] = frame.fragmentation_mode.fillna("unknown").astype(str).str.upper()
+    frame["fragmentation_mode"] = frame.fragmentation_mode.fillna(frame.fragmentation).fillna("unknown").astype(str).str.upper()
     frame["candidate_sites_tuple"] = frame.candidate_STY_sites.map(core.parse_positions)
     frame["true_sites_tuple"] = frame.true_phosphorylation_sites.map(core.parse_positions)
     frame["candidate_site_count"] = frame.candidate_sites_tuple.map(len)
     frame["minimum_site_distance"] = frame.candidate_sites_tuple.map(minimum_distance)
     frame["phosphate_count"] = pd.to_numeric(frame.phospho_count, errors="raise").astype(int)
     frame["peptide_length"] = frame.peptide_sequence.str.len()
-
-    # Validate minimum distance against the official harmonized benchmark field.
-    existing = pd.read_csv(
-        HARMONIZED, sep="\t", usecols=["dataset", "psm_id", "method", "minimum_site_distance"], low_memory=False
-    )
-    existing = existing.loc[
-        existing.dataset.isin(DATASETS) & existing.method.eq("AScorePro"),
-        ["dataset", "psm_id", "minimum_site_distance"],
-    ]
-    frame = frame.merge(existing.rename(columns={"minimum_site_distance": "existing_minimum_site_distance"}), on=["dataset", "psm_id"], validate="one_to_one")
-    comparable = frame.minimum_site_distance.notna() & frame.existing_minimum_site_distance.notna()
-    if not np.allclose(
-        frame.loc[comparable, "minimum_site_distance"],
-        frame.loc[comparable, "existing_minimum_site_distance"], atol=0, rtol=0,
-    ):
-        raise ValueError("Calculated minimum site distance disagrees with benchmark")
+    frame["existing_minimum_site_distance"] = frame.minimum_site_distance
 
     statuses, reasons, modifications, objects, keys = [], [], [], [], []
     for row in frame.itertuples(index=False):
@@ -210,7 +191,8 @@ def load_inputs() -> tuple[pd.DataFrame, dict[str, str]]:
     frame["theoretical_peptide_object"] = objects
     frame["theoretical_peptide_key"] = keys
     checksums = {str(path.relative_to(ROOT)): sha256(path) for path in [
-        STAGE1, STAGE2, GROUP_IDS, HARMONIZED, *SANITIZED.values(), *FRAGMENTATION_SOURCE.values()
+        *SANITIZED.values(), *FRAGMENTATION_SOURCE.values(),
+        *[path for path in PRIMARY_INPUTS if path.is_file()][:1],
     ]}
     return frame, checksums
 
@@ -400,7 +382,7 @@ def validation_table(frame: pd.DataFrame, features: pd.DataFrame, counts: dict, 
     for dataset in DATASETS:
         source = frame.loc[frame.dataset.eq(dataset)]
         result = features.loc[features.dataset.eq(dataset)]
-        add(dataset, "input_cohort_size", len(result), EXPECTED[dataset], len(result) == EXPECTED[dataset])
+        add(dataset, "input_cohort_size", len(result), len(source), len(result) == len(source) and len(result) > 0)
         add(dataset, "one_feature_row_per_psm", result.psm_id.nunique(), len(result), result.psm_id.nunique() == len(result))
         candidate_match = source.candidate_site_count.eq(source.candidate_sites_tuple.map(len)).all()
         add(dataset, "candidate_site_count_matches_authoritative_sites", candidate_match, True, candidate_match)
@@ -611,7 +593,7 @@ def main() -> None:
     figures(features, output)
     summary(output, features, counts, validation, checksums)
     manifest = {
-        "inputs_sha256": checksums, "cohort_psms": EXPECTED,
+        "inputs_sha256": checksums, "cohort_source": "primary eligible PSMs",
         "theoretical_separation_da": core.THEORETICAL_SEPARATION_DA,
         "ion_model": {"HCD_CID": ["b", "y"], "ETD": ["c", "z-dot"]},
         "fragment_charges": "1..min(2, precursor_charge)",

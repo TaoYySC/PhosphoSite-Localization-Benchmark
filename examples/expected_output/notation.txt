@@ -1,3 +1,0 @@
-encoded	AAASYAA	4	True
-plain	AAASAA	4	True
-hash	AAASAA	4	True

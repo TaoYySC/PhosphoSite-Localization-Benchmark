@@ -21,16 +21,15 @@ from pipelines.figures.nm_canvas import (
     add_axes_mm, annotate, colorbar, export_panel, foreground_by_luminance, heatmap_text,
     legend, panel_figure, set_category_ticks, style_axes,
 )
-from pipelines.figures.nm_config import LONG_Y_MM, ROOT
+from pipelines.figures.nm_config import LONG_Y_MM, ROOT, display_method
 
 EVAL = ROOT / "Figure5_Prosit_Workspace/evaluation"
 DATASETS = ["PXD007058", "PXD014525", "PXD028601", "PXD008707", "PXD013210", "PXD000759"]
-COUNTS = dict(zip(DATASETS, [889, 316, 229, 2169, 916, 2587]))
 METHODS = [
     "PhosphoRS", "AScorePro", "PTMProphet", "LuciPHOr2", "DeepFLR",
     "DeepMS2", "PhosSight", "DeepRescore2", "Andromeda", "Prosit-PTM",
 ]
-LABELS = ["DeepMS2-phospho" if method == "DeepMS2" else method for method in METHODS]
+LABELS = [display_method(method) for method in METHODS]
 STRATEGIES = ("T", "P", "TP")
 NA_COLOR = "#E5E7EB"
 GAIN, LOSS = "#17658B", "#B65D24"
@@ -47,7 +46,7 @@ ROWS_5D = [
     ("DeepMS2", "unique call", "DeepMS2-phospho"),
     ("PhosSight", "score>0.75", "PhosSight"),
     ("DeepRescore2", "P>0.75", "DeepRescore2"),
-    ("Andromeda", "P>0.75", "Andromeda"),
+    ("Andromeda", "P>0.75", "MaxQuant"),
     ("Prosit-PTM", "unique top", "Prosit-PTM"),
 ]
 
@@ -95,6 +94,7 @@ def cell_matrix(ax, matrix, norm, cmap, show_rows, sparse=None):
 def figure5a():
     accuracy = pd.read_csv(EVAL / "paired_accuracy.tsv", sep="\t")
     overall = accuracy[accuracy.dataset.isin(DATASETS)]
+    counts = overall.groupby("dataset").paired_n.first().to_dict()
     bound = max(35, 5 * np.ceil(overall.delta_pp.abs().max() / 5))
     norm, cmap = delta_scale(bound)
     fig, width, height = panel_figure("Figure5A")
@@ -111,7 +111,7 @@ def figure5a():
         if index < 2:
             ax.set_xticklabels([])
         else:
-            ax.set_xticklabels([f"{ds}\nn = {COUNTS[ds]:,}" for ds in DATASETS])
+            ax.set_xticklabels([f"{ds}\nn = {counts[ds]:,}" for ds in DATASETS])
             set_category_ticks(ax, "x")
         axes.append(ax)
     mappable = __import__("matplotlib").cm.ScalarMappable(norm=norm, cmap=cmap)
@@ -154,7 +154,7 @@ def figure5b():
         ax.barh(y, part.wrong_to_correct_pct, height=0.66, color=GAIN)
         ax.barh(y, -part.correct_to_wrong_pct, height=0.66, color=LOSS)
         for i, row in enumerate(part.itertuples()):
-            annotate(ax, row.wrong_to_correct_pct + 0.4, i, f"{row.net_pp:+.1f}%", ha="left")
+            annotate(ax, row.wrong_to_correct_pct + 0.4, i, f"{row.net_pp:+.1f} pp", ha="left")
         ax.axvline(0, color="#59636B", lw=0.5)
         ax.set(yticks=y, yticklabels=LABELS, ylim=(len(y) - 0.45, -0.55), xlim=(low, high))
         ax.set_xticks([-5, 0, 5, 10, 15, 20, 25])
@@ -251,7 +251,7 @@ def figure5d():
         annotate(ax, 2.58, y, f"{count:,}", ha="left", fontsize=5.5, color="#444444")
     annotate(ax, 2.58, -0.72, "Original", ha="left", va="bottom", fontsize=6, color="#444444")
     mappable = matplotlib.cm.ScalarMappable(norm=norm, cmap=cmap)
-    colorbar(fig, mappable, (18.0, 6.5, 50.0, 2.2), "Change in localized phosphosites vs Original (%)",
+    colorbar(fig, mappable, (18.0, 6.5, 50.0, 2.2), "Relative change in reported phosphosite count (%)",
              ticks=[-20, -10, 0, 10, 20])
     export_panel(fig, "Figure5D")
 

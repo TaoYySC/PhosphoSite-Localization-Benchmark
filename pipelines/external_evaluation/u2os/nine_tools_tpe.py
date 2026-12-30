@@ -94,9 +94,12 @@ def u2os_scores(psm):
     an = pd.read_table(ROOT / "results/PXD023665/andromeda/full/benchmark/candidate_scores.tsv",
                        usecols=["psm_id", "candidate_sites", "raw_score"])
     out["Andromeda"] = an.rename(columns={"candidate_sites": "site", "raw_score": "native_score"})[[K, "site", "native_score"]]
-    pr = pd.read_table(NINE / "05_prosit_ptm/candidate_scores.tsv", usecols=["spectrum_id", "candidate_sites", "score"])
-    pr["psm_id"] = pr.spectrum_id.map(spec)
-    out["Prosit-PTM"] = pr.rename(columns={"candidate_sites": "site", "score": "native_score"})[[K, "site", "native_score"]]
+    iso = _read_prosit_isoforms(
+        ROOT / "Figure5_Prosit_Workspace/runs/PXD023665/output/results/percolator/localize_scores/rescore.percolator.psms.txt")
+    local = psm[[K, "run_id", "spectrum_id", "peptide_sequence"]].copy()
+    local["raw_file"] = local.run_id
+    local["native_scan"] = local.spectrum_id.str.split("scan=").str[1].astype(int)
+    out["Prosit-PTM"] = _candidate_prosit_scores(local, iso)
     out["DeepMS2"] = dm.rename(columns={"score": "native_score"})[[K, "site", "native_score"]].dropna(subset=[K])
     for name, frame in out.items():
         frame["site"] = frame.site.astype(int)
@@ -110,16 +113,60 @@ SCORE_FIELD = {"Andromeda": "raw_score", "AScorePro": "raw_score", "DeepFLR": "r
                "LuciPHOr2": "raw_score", "PTMProphet": "probability", "PhosSight": "score", "PhosphoRS": "isoform_probability"}
 
 
+def _phospho_site(modified):
+    sequence = str(modified).strip("_.")
+    residue, sites, index = 0, [], 0
+    while index < len(sequence):
+        if sequence.startswith("[UNIMOD:21]", index):
+            sites.append(residue)
+            index += len("[UNIMOD:21]")
+        elif sequence[index] == "[":
+            index = sequence.find("]", index) + 1
+        else:
+            if sequence[index].isalpha() and sequence[index].isupper():
+                residue += 1
+            index += 1
+    return sites
+
+
+def _run_key(value):
+    name = str(value)
+    name = name[:-4] if name.endswith(".raw") else name
+    return name[4:] if name.startswith("run_") else name
+
+
+def _read_prosit_isoforms(path):
+    iso = pd.read_csv(path, sep="\t", usecols=["PSMId", "filename", "score", "peptide"])
+    iso["run_key"] = iso.filename.map(_run_key)
+    iso["scan"] = iso.PSMId.str.extract(r"^run_.+?-(\d+)-", expand=False).astype(int)
+    iso["sites"] = iso.peptide.map(_phospho_site)
+    iso = iso[iso.sites.map(len).eq(1)].copy()
+    iso["site"] = iso.sites.map(lambda sites: int(sites[0]))
+    iso["sequence"] = iso.peptide.map(lambda peptide: __import__("re").sub(r"\[.*?\]", "", str(peptide).strip("_.")))
+    return iso
+
+
+def _candidate_prosit_scores(local, isoforms):
+    local = local.assign(run_key=local.raw_file.map(_run_key), scan=local.native_scan.astype(int))
+    merged = local[[K, "run_key", "scan", "peptide_sequence"]].merge(isoforms, on=["run_key", "scan"], how="inner")
+    merged = merged[merged.sequence.eq(merged.peptide_sequence)]
+    merged = merged.sort_values([K, "site", "score"], ascending=[True, True, False]).drop_duplicates([K, "site"])
+    return merged[[K, "site"]].assign(native_score=merged.score.to_numpy())
+
+
 def prosit_training_scores(ids):
-    """Prosit-PTM frozen zero-shot candidate scores for the training PSMs (same checkpoint family as the U2OS run)."""
+    """Prosit-PTM Percolator localization scores from the paper-native 22PTM runs."""
     meta = pd.read_parquet(MAIN / "Figure1_Benchmark/ten_dataset_v2/plot_data/input_psms.parquet",
-                           columns=[K, "spectrum_id", "dataset"], filters=[(K, "in", ids)])
+                           columns=[K, "dataset", "raw_file", "native_scan", "peptide_sequence"],
+                           filters=[(K, "in", ids)])
+    runs = {
+        "PXD000138": ROOT / "results/PXD000138/paper_localization_v1/full_96_runs",
+        "PXD031171": ROOT / "results/PXD031171/paper_localization_v1/main_3_runs_unfiltered",
+    }
     chunks = []
-    for d in ["PXD000138", "PXD031171"]:
-        t = pd.read_table(ROOT / f"results/{d}/strict_frozen_zero_shot_fullcohort_v1/raw/prosit_ptm/candidate_scores.tsv",
-                          usecols=["spectrum_id", "candidate_sites", "score"])
-        t = t.merge(meta[meta.dataset.eq(d)][[K, "spectrum_id"]], on="spectrum_id", validate="many_to_one")
-        chunks.append(t.rename(columns={"candidate_sites": "site", "score": "native_score"})[[K, "site", "native_score"]])
+    for dataset, base in runs.items():
+        iso = _read_prosit_isoforms(base / "output/results/percolator/localize_scores/rescore.percolator.psms.txt")
+        chunks.append(_candidate_prosit_scores(meta[meta.dataset.eq(dataset)], iso))
     return pd.concat(chunks, ignore_index=True)
 
 
@@ -244,9 +291,12 @@ def accepted_sets(psm):
     sets[("Andromeda", "P>0.75")] = unique_top_from_summary(
         ROOT / "results/PXD023665/andromeda/full/benchmark/localization_summary.tsv", psm, "top_isoform_sets",
         lambda d: d.top_tie_count.eq(1), lambda d: pd.to_numeric(d.localization_probability, errors="coerce") > 0.75)
-    sets[("Prosit-PTM", "unique top")] = unique_top_from_summary(
-        NINE / "05_prosit_ptm/localization_summary.tsv", psm, "predicted_sites",
-        lambda d: d.tie_count.eq(1), lambda d: d.tie_count.eq(1))
+    prosit = u2os_scores(psm)["Prosit-PTM"]
+    top = prosit.native_score.eq(prosit.groupby(K).native_score.transform("max"))
+    unique = prosit[top].groupby(K).site.agg(["size", "first"])
+    unique = unique[unique["size"].eq(1)].rename(columns={"first": "site"}).reset_index()
+    sets[("Prosit-PTM", "unique top")] = unique.merge(psm[[K, "peptide_sequence", "run_id"]], on=K)[
+        [K, "peptide_sequence", "run_id", "site"]]
     sets[("PhosSight", "score>0.75")] = unique_top_from_summary(
         NINE / "06_phossight/localization/localization_summary.tsv", psm, "predicted_sites",
         lambda d: d.tie_count.eq(1), lambda d: pd.to_numeric(d.top_score, errors="coerce") > 0.75)

@@ -17,9 +17,12 @@ from pathlib import Path
 from datetime import datetime,timezone
 import psutil
 import pandas as pd
-from pipelines.run_localizers.verification_common import ROOT,DATASETS,METHODS,read_tsv,save,js,digest
+from pipelines.run_localizers.verification_common import ROOT,METHODS,read_tsv,save,js,digest
 
-BASE=ROOT/'results/nine_method_benchmark/unified_rerun_v1'
+DATASETS = ["PXD000138", "PXD031171", "PXD007058", "PXD014525",
+            "PXD028601", "PXD008707", "PXD013210", "PXD000759"]
+
+BASE=ROOT/'results/nine_method_benchmark/manuscript_rerun_v1'
 PY=os.environ.get("PHOSLOC_PYTHON", "python")
 SCRIPTS=CODE/'pipelines/run_localizers'
 def now():return datetime.now(timezone.utc).isoformat()
@@ -41,12 +44,12 @@ def initialize():
             dest=BASE/'source_snapshot'/src.relative_to(ROOT);dest.parent.mkdir(parents=True,exist_ok=True)
             shutil.copy2(src,dest);versions.append(dict(path=str(src),sha256=digest(src),snapshot=str(dest)))
     js(BASE/'source_manifest.json',versions)
-    order=['PXD014525','PXD028601','PXD004573','PXD006722','PXD007058','PXD013210','PXD008707','PXD000759','PXD031171','PXD000138']
+    order=['PXD014525','PXD028601','PXD007058','PXD013210','PXD008707','PXD000759','PXD031171','PXD000138']
     jobs=[dict(dataset=ds,method=m,repeat=r,method_variant=variant(ds,m)) for ds in order for m in METHODS
           for r in ((1,2,3) if ds in {'PXD000138','PXD031171'} else (1,))]
     js(BASE/'job_manifest.json',jobs)
-    js(BASE/'manifest.json',dict(version='unified_rerun_v1',created_utc=now(),datasets=DATASETS,methods=METHODS,cells=90,jobs=len(jobs),
-        input_version='finalization_v1_usable_frozen',fresh_outputs_required=True,model_weights_changed=False,
+    js(BASE/'manifest.json',dict(version='manuscript_rerun_v1',created_utc=now(),datasets=DATASETS,methods=METHODS,cells=len(DATASETS)*len(METHODS),jobs=len(jobs),
+        input_version='manuscript_prepared_inputs',fresh_outputs_required=True,model_weights_changed=False,
         truth_rules='T1/T2/T3 unchanged',serial=True,cpu_affinity=[0,1,2,3],threads=4,gpu='CPU_ONLY',
         resource_sampling_seconds=1,external_process_discovery_seconds=10,shared_host=True,
         cache='fresh generated outputs/references; immutable model files; OS page cache warm/uncontrolled',
@@ -191,7 +194,7 @@ def refresh():
         if len(df):df.groupby(['dataset','method']).wall_seconds.mean().unstack().to_csv(BASE/'benchmark_runtime_matrix.csv',na_rep='NA')
     progress=dict(utc=now(),cells_with_predictions=sum(s['prediction_status']=='AVAILABLE' for s in statuses),
         cells_with_evaluation=sum(s['evaluation_status']=='AVAILABLE' for s in statuses),fully_repeated_cells=sum(s['execution_status']=='COMPLETED' for s in statuses),
-        measurements_completed=sum(r['returncode']==0 for r in resources),measurements_failed=sum(r['returncode']!=0 for r in resources),total_cells=90,total_jobs=len(jobs))
+        measurements_completed=sum(r['returncode']==0 for r in resources),measurements_failed=sum(r['returncode']!=0 for r in resources),total_cells=len(DATASETS)*len(METHODS),total_jobs=len(jobs))
     js(BASE/'progress.json',progress)
     manifest=json.loads((BASE/'manifest.json').read_text())
     js(BASE/'benchmark_final_manifest.json',dict(manifest,progress=progress,complete=progress['fully_repeated_cells']==90,

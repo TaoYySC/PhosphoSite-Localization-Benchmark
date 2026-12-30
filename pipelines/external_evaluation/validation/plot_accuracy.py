@@ -81,7 +81,7 @@ def draw_heatmap(ax, rows, norm, cmap):
     for column, title in enumerate(('Original', *STRATEGIES)):
         ax.text(column + .5, -.29, title, ha='center', va='center', fontsize=10)
     for row, method in enumerate(METHODS):
-        ax.text(-1.86, row + .5, method, va='center')
+        ax.text(-1.86, row + .5, {'Andromeda': 'MaxQuant', 'DeepMS2': 'DeepMS2-phospho'}.get(method, method), va='center')
         ax.text(.5, row + .5, f'{original.at[method]:.2%}', va='center', ha='center')
         for column, strategy in enumerate(STRATEGIES, 1):
             value = values.at[method, strategy]
@@ -120,7 +120,7 @@ def plot_combined_heatmap(results, norm, cmap):
     ax.set(xlim=(-1.62, total), ylim=(len(METHODS), -2.35))
     ax.set_axis_off()
     for row, method in enumerate(METHODS):
-        ax.text(-1.62, row + .5, method, va='center')
+        ax.text(-1.62, row + .5, {'Andromeda': 'MaxQuant', 'DeepMS2': 'DeepMS2-phospho'}.get(method, method), va='center')
     for block, ((dataset, group), rows) in enumerate(results.groupby(['dataset', 'group'], sort=True)):
         offset = block * (block_width + block_gap)
         values = rows.pivot(index='method', columns='source', values='gain').loc[
@@ -179,7 +179,9 @@ def plot_best(best):
         bars = ax.bar([0, 1], values, width=.55, color=[GRAY, BLUE], zorder=2)
         ax.bar_label(bars, labels=[f'{value:.2f}%' for value in values], padding=3)
         ax.set(xlim=(-.57, 1.57), ylim=(0, 100), yticks=np.arange(0, 101, 20))
-        ax.set_xticks([0, 1], [row.original_method, f'{row.enhanced_method} + {row.enhanced_source}'])
+        names = {'Andromeda': 'MaxQuant', 'DeepMS2': 'DeepMS2-phospho'}
+        ax.set_xticks([0, 1], [names.get(row.original_method, row.original_method),
+                               f"{names.get(row.enhanced_method, row.enhanced_method)} + {row.enhanced_source}"])
         ax.set_title(f'{row.dataset} · {row.group}  ({signed(row.difference_pp)} pp)', fontsize=10, pad=7)
         ax.set_axisbelow(True)
         ax.grid(axis='y', color='#E6EAEE', linewidth=.55)

@@ -38,7 +38,7 @@ Usage: run_spectral_evidence.sh --mode {pilot|full} [options]
 
 Required:
   --mode pilot|full       Pilot selects a deterministic acquisition/configuration subset.
-                          Full processes both complete Common Valid Cohorts.
+                          Full processes the primary eligible PSM cohort.
 
 Options:
   --tolerance-da VALUE    Closed fragment matching tolerance in Da (default: 0.02).
@@ -84,7 +84,6 @@ if [[ "$MODE" != "pilot" && "$MODE" != "full" ]]; then
 fi
 
 REQUIRED_INPUTS=(
-  "$PROJECT_ROOT/results/shared_failure_analysis/01_shared_errors/nine_method_psm_correctness.tsv"
   "$PROJECT_ROOT/results/shared_failure_analysis/03_theoretical_features/theoretical_psm_features.tsv"
   "$PROJECT_ROOT/results/shared_failure_analysis/03_theoretical_features/theoretical_isomers.tsv.gz"
   "$PROJECT_ROOT/results/shared_failure_analysis/03_theoretical_features/theoretical_sdi_pairs.tsv.gz"

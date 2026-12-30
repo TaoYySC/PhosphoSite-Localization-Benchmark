@@ -66,6 +66,13 @@ def read_theory(ids):
 
 def read_ledger(ids):
     cache = W / "inputs/ledger.parquet"
+    if not cache.exists():
+        keep = set(pd.read_parquet(EXTENDED_COHORT, columns=["psm_id"]).psm_id)
+        chunks = []
+        path = RES / "shared_failure_analysis/04_spectral_evidence/full/experimental_sdi_matches.tsv.gz"
+        for chunk in pd.read_csv(path, sep="\t", chunksize=250000):
+            chunks.append(chunk[chunk.psm_id.isin(keep) & chunk.ambiguity_status.eq("unique")])
+        pd.concat(chunks, ignore_index=True).to_parquet(cache, index=False)
     out = pd.read_parquet(cache)
     return out[out.psm_id.isin(set(ids))].reset_index(drop=True)
 

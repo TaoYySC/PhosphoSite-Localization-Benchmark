@@ -24,6 +24,7 @@ from pipelines.figures.nm_canvas import (
 )
 from pipelines.figures.nm_config import (
     BOTTOM_MM, DATASET_COLORS, DATASETS, LEFT_MM, LONG_Y_MM, RIGHT_MM, ROOT,
+    display_category,
 )
 
 WS = ROOT / "Figure3_Figure4_TP_Definitions"
@@ -85,7 +86,7 @@ def figure3_outcomes(dataset, stem):
         start += widths
     for index, state in enumerate(states):
         size = int(frame.iloc[4 * index].total_candidate_pairs)
-        annotate(ax, 0, y[4 * index] - 0.95, f"{state} (n = {size:,})", ha="left", va="center", fontsize=6)
+        annotate(ax, 0, y[4 * index] - 0.95, f"{display_category(state)} (n = {size:,})", ha="left", va="center", fontsize=6)
     ax.set(xlim=(0, 100), ylim=(y[-1] + 0.63, -1.55), xlabel="Candidate pairs (%)")
     ax.set_xticks([0, 25, 50, 75, 100])
     ax.set_yticks(y, labels * 4)
@@ -289,7 +290,7 @@ def suppfigure3f():
             ax.vlines(center, *sorted(matrix_rows), color=ink, lw=0.75)
         ax.scatter([center, center], matrix_rows,
                    c=[ink if active else "#D4D8DF" for active in members], s=10, zorder=3)
-    ax.set(xlim=(-0.48, 2.48), ylim=(-860, ymax), ylabel="Newly true-supported pairs")
+    ax.set(xlim=(-0.48, 2.48), ylim=(-860, ymax), ylabel="Newly reference-supported pairs")
     ax.set_xticks([])
     ax.set_yticks([*matrix_rows, 0, 1000, 2000, 3000, 4000, 5000],
                   ["T", "P", "0", "1,000", "2,000", "3,000", "4,000", "5,000"])

@@ -296,7 +296,7 @@ def flr():
                bbox_to_anchor=(.775,.49),handlelength=1.7,handletextpad=.6,labelspacing=.5)
     fig.subplots_adjust(left=.09,right=.76,bottom=.17,top=.83,wspace=.10)
     fig._manual_layout=True
-    save(fig,'flr_retention','Reference-style layout with a shared title, grey axes/reference lines, and a right-hand legend. Raw cumulative native-confidence threshold trajectories, in descending score order with complete equal-score blocks; empirical FLR can decrease locally, so curves may backtrack. No smoothing, envelope substitution, extrapolation or truth-based within-block selection. Full-input denominators: PXD000138=66945; PXD031171=31928. All nine current methods and their actual curve coordinates are retained. Fixed-FLR maximum achievable retention remains in flr_retention_threshold_summary.csv. PSM empirical FLR is whole-isoform error rate.')
+    save(fig,'flr_retention','Reference-style layout with a shared title, grey axes/reference lines, and a right-hand legend. Raw cumulative native-confidence threshold trajectories, in descending score order with complete equal-score blocks; empirical FLR can decrease locally, so curves may backtrack. No smoothing, envelope substitution, extrapolation or truth-based within-block selection. Full-input denominators are the eligible PSM cohorts of each dataset. All nine current methods and their actual curve coordinates are retained. Fixed-FLR maximum achievable retention remains in flr_retention_threshold_summary.csv. PSM empirical FLR is whole-isoform error rate.')
 
 def site_metric_bars(panels, methods, ylabel, name, description, layout='vertical'):
     """Compare the datasets within each panel."""

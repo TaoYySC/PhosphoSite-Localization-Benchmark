@@ -97,8 +97,29 @@ METHODS_FIG5 = [
 ]
 FIG5_LABELS = {
     "DeepMS2": "DeepMS2-phospho",
-    "Andromeda": "Andromeda",
+    "Andromeda": "MaxQuant",
 }
+METHOD_DISPLAY = {
+    "Andromeda": "MaxQuant",
+    "DeepMS2": "DeepMS2-phospho",
+    "MaxQuant": "MaxQuant",
+    "DeepMS2-phospho": "DeepMS2-phospho",
+}
+CATEGORY_DISPLAY = {
+    "True-supported": "Reference-supported",
+    "True-supported errors": "Reference-supported errors",
+    "Newly true-supported pairs": "Newly reference-supported pairs",
+}
+
+
+def display_method(name):
+    return METHOD_DISPLAY.get(str(name), str(name))
+
+
+def display_category(name):
+    return CATEGORY_DISPLAY.get(str(name), str(name))
+
+
 CLASS_ORDER = [
     "Full consensus", "Dominant consensus", "Partial disagreement", "Strong disagreement",
 ]

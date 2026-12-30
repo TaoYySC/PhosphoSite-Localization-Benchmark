@@ -513,7 +513,7 @@ def plot_tradeoff(fixed):
 
 def limitations(archive, states):
     labels = {
-        'Recovered True-supported': 'Recovered True-supported',
+        'Recovered True-supported': 'Recovered Reference-supported',
         'Theoretical': 'Theoretical limitation',
         'Experimental observation': 'No experimental observation',
         'Quality or cleavage': 'Insufficient peak quality or independent cleavage support',
@@ -572,7 +572,7 @@ def plot_limitations(data):
         ax.tick_params(axis='y', length=0)
         ax.grid(axis='x')
         ax.spines['left'].set_visible(False)
-    fig.supxlabel('Baseline non-True-supported candidate pairs (%)', y=.155, fontsize=8)
+    fig.supxlabel('Baseline non-Reference-supported candidate pairs (%)', y=.155, fontsize=8)
     handles = [Patch(facecolor=color, label=label) for _, label, color in categories]
     fig.legend(handles=handles, loc='lower center', bbox_to_anchor=(.52, .023), ncol=2, fontsize=7.6)
     export(fig, 'E', 'Most common remaining limitations after diagnostic information recovery')

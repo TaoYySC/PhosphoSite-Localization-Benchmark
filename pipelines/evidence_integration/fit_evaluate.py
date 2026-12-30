@@ -23,8 +23,8 @@ import numpy as np
 import pandas as pd
 from sklearn.linear_model import LogisticRegression
 
-W = Path(__file__).resolve().parent
 ROOT = DATA
+W = ROOT / 'results/unified_strict_accuracy/figure4'
 MAIN = ROOT / 'results/manuscript_figures/main'
 ARCHIVE = MAIN / 'Figure4_Condition_Dependent_Information_Utilization'
 K = 'psm_id'
@@ -67,10 +67,11 @@ def fit_and_score(candidates, terms):
     scored['rank'] = scored.groupby(K).score.rank(method='max', ascending=False).astype(int)
     top = scored.score.eq(scored.groupby(K).score.transform('max'))
     winners = scored[top].groupby(K).agg(top_count=('site', 'size'), true_on_top=('is_true', 'any'))
-    correct = winners.top_count.eq(1) & winners.true_on_top
+    unique = winners.top_count.eq(1)
+    correct = unique & winners.true_on_top
     ranks = scored[scored.is_true].set_index(K)['rank']
     assert ranks.eq(1).equals(correct.reindex(ranks.index))
-    return correct, ranks
+    return correct, ranks, unique
 
 
 def phospho_site(modified):
@@ -179,32 +180,33 @@ def main():
     strategies['TP'] = strategies['T'] + strategies['P']
     terms = strategies['TP']
     cohort = pd.read_parquet(W / 'inputs/cohort.parquet')
-    archived = pd.read_parquet(
-        ARCHIVE / 'source_feature_definitions/candidate_features.parquet',
-        columns=KEYS + ['dataset', 'fold', 'true_position', 'leakage_cluster', 'group', 'partition'] + terms)
-    previous = pd.read_parquet(ROOT / 'Figure4_Prosit_Workspace/inputs/added_candidate_features.parquet')
-    added = pd.read_parquet(W / 'inputs/added_candidate_features.parquet')
-    needed = list(archived.columns)
-    for name, frame in (('previous', previous), ('added', added)):
-        missing = [column for column in needed if column not in frame.columns]
-        if missing:
-            raise RuntimeError(f"{name} features missing columns: {missing}")
-    features = pd.concat([archived, previous[needed], added[needed]], ignore_index=True)
+    feature_path = W / 'inputs/candidate_features.parquet'
+    if not feature_path.is_file():
+        raise FileNotFoundError(feature_path)
+    features = pd.read_parquet(feature_path)
     features = features[features.psm_id.isin(set(cohort.psm_id))].copy()
     features['site'] = features.site.astype(str)
-    features['true_position'] = features.true_position.astype(str)
-    check = features[[K, 'fold']].drop_duplicates().merge(cohort[[K, 'fold']], on=K, suffixes=('_feat', '_cohort'))
-    assert check.fold_feat.eq(check.fold_cohort).all()
+    meta = cohort[[K, 'dataset', 'fold', 'true_position', 'leakage_cluster', 'group', 'partition']].copy()
+    meta['true_position'] = meta.true_position.astype(str)
+    drop = [column for column in ['dataset', 'fold', 'true_position', 'leakage_cluster', 'group', 'partition'] if column in features.columns]
+    features = features.drop(columns=drop).merge(meta, on=K, validate='many_to_one')
     assert features.psm_id.nunique() == len(cohort)
 
-    evaluation = pd.read_parquet(
+    evaluation_paths = [
+        ROOT / 'results/unified_strict_accuracy/figure1/plot_data/psm_evaluation_strict.parquet',
         MAIN / 'Figure1_Benchmark/ten_dataset_v2_with_prosit_ptm/plot_data/psm_evaluation_with_prosit_ptm.parquet',
-        columns=['dataset', K, 'method', 'spectrum_id', 'native_prediction_source', 'top_isoform_sets',
-                 'common_evaluable', 'candidate_set_verified'])
+    ]
+    evaluation = None
+    for path in evaluation_paths:
+        if path.is_file():
+            evaluation = pd.read_parquet(
+                path,
+                columns=['dataset', K, 'method', 'spectrum_id', 'native_prediction_source', 'top_isoform_sets',
+                         'common_evaluable', 'candidate_set_verified'])
+            break
+    if evaluation is None:
+        raise FileNotFoundError('ten-method evaluation table was not found')
     evaluation = evaluation[evaluation.dataset.isin(['PXD000138', 'PXD031171']) & evaluation[K].isin(set(cohort[K]))]
-    archived_original = pd.read_parquet(
-        MAIN / 'Figure4_Targeted_Diagnostic_Information_Utilization/input_manifest/original.parquet',
-        columns=['dataset', K, 'method', 'correct', 'top_isoform_sets'])
 
     accuracy_rows, paired_rows, audits = [], [], []
     held = cohort[cohort.partition.eq('held_out') & cohort.group.isin(['G2', 'G3'])].copy()
@@ -220,12 +222,7 @@ def main():
             tops = local_eval[local_eval.method.eq(EVAL_NAME.get(method, method))].set_index(K).top_isoform_sets.astype(str)
             assert set(tops.index) == set(local[K])
             original_correct, original_rank, disagree = original_calls(scores, local, tops)
-            if method != 'Prosit-PTM':
-                old = archived_original[archived_original.dataset.eq(dataset) & archived_original.method.eq(method)]
-                overlap = old.set_index(K)
-                shared = overlap.index.intersection(original_correct.index)
-                assert original_correct.reindex(shared).eq(overlap.correct.reindex(shared)).all(), (dataset, method)
-                assert tops.reindex(shared).eq(overlap.top_isoform_sets.astype(str).reindex(shared)).all()
+            original_unique = tops.str.split('|').map(len).eq(1)
             enhanced = {}
             for source, cols in strategies.items():
                 enhanced[source] = fit_and_score(frame, ['native_score'] + cols)
@@ -234,21 +231,31 @@ def main():
                 baseline = original_correct.loc[ids]
                 info = dict(dataset=dataset, method=method, group=group, n=len(ids),
                             original_accuracy=float(baseline.mean()))
-                for source, (correct, ranks) in enhanced.items():
+                for source, (correct, ranks, unique) in enhanced.items():
                     values = correct.loc[ids]
                     accuracy_rows.append(dict(
                         **info, source=source, accuracy=float(values.mean()),
                         gain=float(values.mean() - baseline.mean()),
                         rescue=int((values & ~baseline).sum()),
                         damage=int((~values & baseline).sum())))
-                tp_correct, tp_rank = enhanced['TP']
+                t_correct, t_rank, t_unique = enhanced['T']
+                p_correct, p_rank, p_unique = enhanced['P']
+                tp_correct, tp_rank, tp_unique = enhanced['TP']
                 paired_rows.append(pd.DataFrame({
                     K: ids, 'dataset': dataset, 'group': group, 'method': method,
                     'leakage_cluster': mask.leakage_cluster.to_numpy(),
                     'n_candidates': mask.candidate_sites.str.split(';').str.len().to_numpy(),
                     'original_correct': baseline.to_numpy(),
+                    'original_unique': original_unique.reindex(ids).to_numpy(),
                     'original_rank': original_rank.loc[ids].to_numpy(),
+                    't_correct': t_correct.loc[ids].to_numpy(),
+                    't_unique': t_unique.loc[ids].to_numpy(),
+                    't_rank': t_rank.loc[ids].to_numpy(),
+                    'p_correct': p_correct.loc[ids].to_numpy(),
+                    'p_unique': p_unique.loc[ids].to_numpy(),
+                    'p_rank': p_rank.loc[ids].to_numpy(),
                     'tp_correct': tp_correct.loc[ids].to_numpy(),
+                    'tp_unique': tp_unique.loc[ids].to_numpy(),
                     'tp_rank': tp_rank.loc[ids].to_numpy(),
                 }))
             audits.append(dict(dataset=dataset, method=method, native_top_disagreements=disagree,

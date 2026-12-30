@@ -11,13 +11,15 @@ if str(_CODE) not in sys.path:
     sys.path.insert(0, str(_CODE))
 from phosloc.paths import CODE, DATA
 
-import pipelines.figures.plot_localization_benchmark
-import pipelines.figures.plot_diagnostic_evidence
-import pipelines.figures.plot_evidence_recovery
-import pipelines.figures.plot_evidence_integration
-import pipelines.figures.plot_external_evaluation
-import pipelines.figures.assemble_figures
-import pipelines.figures.qa_check
+from pipelines.figures import (
+    plot_localization_benchmark,
+    plot_diagnostic_evidence,
+    plot_evidence_recovery,
+    plot_evidence_integration,
+    plot_external_evaluation,
+    assemble_figures,
+    qa_check,
+)
 
 
 def main():

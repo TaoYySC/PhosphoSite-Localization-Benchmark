@@ -1,6 +1,8 @@
 strict_localization:
   correct_when: unique top candidate matches the reference site
   ties: remain in the denominator and count as incorrect
+  vote_when: unique top-ranked positional isomer
+  tied_vote: none
   strategies:
     - Original
     - T
@@ -12,3 +14,4 @@ strict_localization:
   primary_datasets:
     - PXD000138
     - PXD031171
+  analysis_rules: configs/analysis/methods.yaml

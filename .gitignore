@@ -9,11 +9,18 @@ __pycache__/
 .mypy_cache/
 .ruff_cache/
 .ipynb_checkpoints/
+.coverage
+htmlcov/
 
 .env
+.env.*
 .venv/
 venv/
+env/
 *.log
+logs/
+*.out
+*.err
 
 .DS_Store
 Thumbs.db
@@ -22,8 +29,79 @@ Thumbs.db
 
 *.part
 *.tmp
+*.temp
 *.swp
 *~
+
+# Raw mass spectrometry data
+*.raw
+*.RAW
+*.mzML
+*.mzml
+*.mzXML
+*.mzxml
+*.mgf
+*.MGF
+*.wiff
+*.wiff.scan
+*.d
+*.lcd
+
+# Intermediate results and statistical tables
+*.tsv
+*.csv
+*.tsv.gz
+*.csv.gz
+*.json.gz
+*.parquet
+*.feather
+*.pkl
+*.pickle
+*.xlsx
+*.xls
+
+# Predicted spectra and candidate score matrices
+*.msp
+*.sptxt
+*.predicted.json
+*.prediction.ions.json
+*.score_matrix*
+*.candidates.*
+
+# Model weights
+*.pt
+*.pth
+*.ckpt
+*.h5
+*.hdf5
+*.onnx
+*.npz
+*.npy
+*.joblib
+*.weights
+*.weight
+*.pb
+*.ckpt.*
+
+# Generated manuscript figures
+*.png
+*.pdf
+*.svg
+*.jpg
+*.jpeg
+*.gif
+*.webp
+*.tif
+*.tiff
+
+# Local environment configuration and authorization
+MSFRAGGER_KEY
+*.license
+*.lic
+*.key
+credentials*
+*.auth
+local.env
 
 /generator.tsv
 /inputs.tsv
@@ -33,17 +111,10 @@ Thumbs.db
 /results/
 /tools/
 /Figure1_Individual_Plots/
-
-*.tsv
-*.csv
-*.tsv.gz
-*.csv.gz
-*.json.gz
-*.parquet
-*.png
-*.pdf
-*.svg
-*.jpg
-*.jpeg
-*.gif
-*.webp
+/Figure2_Individual_Plots/
+/Figure5_Prosit_Workspace/
+/figure5_real_dataset_flr/
+/Figure3_Figure4_TP_Definitions/
+/logs/
+/tmp/
+/output/

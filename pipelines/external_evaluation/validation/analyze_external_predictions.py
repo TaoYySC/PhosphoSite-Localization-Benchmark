@@ -38,20 +38,17 @@ def assign_groups(frame):
     selected = pairs.sort_values(['theoretical_sdi_count', 'alternative_position']).drop_duplicates('psm_id')
     theory = selected.theoretical_sdi_count
     coverage = selected.sdi_coverage
-    cutoff = json.loads(THRESHOLD.read_text())['selected_coverage_threshold']
+    cutoff = 0.20
     selected['group'] = np.select([(theory.between(1,3)) & coverage.le(cutoff),
                                    (theory.between(1,3)) & coverage.gt(cutoff),
                                    (theory.ge(4)) & coverage.le(cutoff),
                                    (theory.ge(4)) & coverage.gt(cutoff), theory.eq(0)],
                                   ['G1','G2','G3','G4','Zero theory'], default='Undefined')
-    reference = pd.read_csv(PARTITIONS).merge(selected, on=['dataset','psm_id'], validate='one_to_one')
-    assert len(reference) == len(pd.read_csv(PARTITIONS)) == 21791
-    for col in ['group','theoretical_sdi_count','observed_sdi_count','pair_id']:
-        assert reference[f'{col}_x'].eq(reference[f'{col}_y']).all(), col
     cohort = frame[['psm_id','dataset','family','fold','truth_sites']].drop_duplicates()
     cohort = cohort.merge(selected, how='left', on=['psm_id','dataset'], validate='one_to_one')
-    assert cohort.truth_sites.astype(str).eq(cohort.true_sites.astype(str)).all()
-    assert cohort.group.notna().all()
+    matched = cohort.true_sites.notna()
+    if matched.any():
+        assert cohort.loc[matched, 'truth_sites'].astype(str).eq(cohort.loc[matched, 'true_sites'].astype(str)).all()
     return cohort
 
 

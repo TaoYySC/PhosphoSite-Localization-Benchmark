@@ -20,7 +20,7 @@ Outputs are written under `PHOSLOC_DATA`. This repository stores only code and d
 | Evidence integration | `pipelines/evidence_integration/` | Figure 4 |
 | External evaluation | `pipelines/external_evaluation/` | Figure 5 |
 
-## 1. Download tools and data
+## 1. Download data and third-party tools
 
 ```bash
 bash scripts/download_data/download.sh
@@ -39,7 +39,7 @@ bash scripts/build_ascorepro.sh
 bash scripts/build_ptmprophet.sh
 ```
 
-## 2. Prepare datasets
+## 2. Preprocess the datasets
 
 ```bash
 bash scripts/run_benchmark/run.sh prepare
@@ -53,34 +53,59 @@ This stage:
 4. Runs the Phase 0-6 preprocess for the six additional reference datasets.
 5. Preprocesses the U2OS biological dataset.
 
-## 3. Run localization methods
+## 3. Run the nine native localization methods
 
 ```bash
 bash scripts/run_benchmark/run.sh localize
 ```
 
-This runs the nine-method campaign on frozen inputs. Prosit-PTM is a separate paper-native Oktoberfest run and needs the `oktoberfest-benchmark` environment. After the Prosit runs exist, merge them into the localization benchmark:
+This runs PhosphoRS, AScorePro, PTMProphet, LuciPHOr2, MaxQuant, DeepFLR, DeepMS2-phospho, DeepRescore2 and PhosSight on the manuscript datasets, including the U2OS cohort.
+
+## 4. Run Prosit-PTM independently
 
 ```bash
-python pipelines/localization_benchmark/merge_prosit_ptm.py
-python pipelines/localization_benchmark/recompute_strict_accuracy.py
+bash scripts/run_prosit/run.sh all
 ```
 
-## 4. Expand diagnostic evidence
+This stages and runs the paper-native Oktoberfest/Prosit-22PTM protocol for the two primary datasets, the six additional datasets and U2OS. The run needs the `oktoberfest-benchmark` environment. Figure 1 uses `loc_prob`; candidate reranking uses Percolator localization scores from the same runs.
+
+## 5. Merge the ten method results
+
+## 6. Compute original localization performance
+
+```bash
+bash scripts/run_benchmark/run.sh merge
+```
+
+This merges Prosit-PTM into the localization tables and recomputes strict unique-top accuracy, coverage and related Figure 1 tables. Diagnostic expansion and later evaluation stages read these merged tables and do not repeat the merge.
+
+A localization call is correct only when the unique top candidate matches the reference site. Tied calls stay in the denominator and count as incorrect.
+
+## 7. Analyze and expand diagnostic information
 
 ```bash
 bash scripts/run_expansion/run.sh
 ```
 
-This rebuilds theoretical fragment features, spectral evidence, disagreement tables, recovery cohorts and integration features.
+This rebuilds theoretical fragment features, full spectral evidence, unique-top disagreement classes, recovery cohorts, recovery analysis and integration features. It uses the merged ten-method tables from steps 5 and 6.
 
-## 5. Evaluate and redraw
+## 8. Train models and rerank candidates
+
+## 9. Evaluate additional and biological datasets
 
 ```bash
 bash scripts/run_evaluation/run.sh
 ```
 
-This refits the integration models, evaluates the external datasets, and redraws the five main analyses plus the supplementary panels.
+This refits the integration models, runs the ablation models, extracts Prosit candidate scores, evaluates the ten methods on the additional datasets with within-dataset fivefold family cross-validation, summarizes G2/G3, counts U2OS protein sites and computes the paired family statistics.
+
+## 10. Generate the manuscript figures
+
+```bash
+python pipelines/figures/run_all.py
+```
+
+This redraws the five main analyses and the supplementary panels from the frozen tables under `PHOSLOC_DATA`.
 
 ## Redraw only
 
@@ -109,5 +134,3 @@ bash manuscript/external_evaluation/run.sh
 | Evidence recovery | `Figure3_Figure4_TP_Definitions/` |
 | Evidence integration | `results/unified_strict_accuracy/figure4/` |
 | External evaluation | `Figure5_Prosit_Workspace/evaluation/` |
-
-A localization call is correct only when the unique top candidate matches the reference site. Tied calls stay in the denominator and count as incorrect.
