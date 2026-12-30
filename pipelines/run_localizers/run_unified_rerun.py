@@ -33,15 +33,29 @@ def variant(ds,method):
     if method=='DeepRescore2':return 'FROZEN_PRETRAINED_RELOCALIZATION'
     return 'CURRENT_NATIVE_CONFIG'
 
+def prepared_inputs():
+    return ROOT/'results/nine_method_benchmark/manuscript_prepared_inputs'
+
+def ensure_prepared_inputs():
+    prepared=prepared_inputs()
+    missing=[ds for ds in DATASETS if not (prepared/ds/'benchmark_psm.tsv').is_file()]
+    if missing:
+        subprocess.run([PY,str(CODE/'pipelines/prepare_data/assemble_localization_inputs.py')],check=True,cwd=CODE)
+    still_missing=[ds for ds in DATASETS if not (prepared/ds/'benchmark_psm.tsv').is_file()]
+    if still_missing:
+        raise FileNotFoundError('Localization inputs were not assembled for: '+', '.join(still_missing))
+    return prepared
+
 def initialize():
     BASE.mkdir(parents=True,exist_ok=True)
+    prepared=ensure_prepared_inputs()
+    if not (BASE/'frozen_inputs'/DATASETS[0]/'benchmark_psm.tsv').is_file():
+        shutil.copytree(prepared,BASE/'frozen_inputs',dirs_exist_ok=True)
     if (BASE/'manifest.json').exists():return
-    original=ROOT/'results/nine_method_benchmark/finalization_v1/frozen_inputs'
-    shutil.copytree(original,BASE/'frozen_inputs',dirs_exist_ok=True)
     versions=[]
     for folder in [CODE/'pipelines/run_localizers',CODE/'adapters/deepms2',CODE/'adapters']:
         for src in sorted(folder.rglob('*.py')):
-            dest=BASE/'source_snapshot'/src.relative_to(ROOT);dest.parent.mkdir(parents=True,exist_ok=True)
+            dest=BASE/'source_snapshot'/src.relative_to(CODE);dest.parent.mkdir(parents=True,exist_ok=True)
             shutil.copy2(src,dest);versions.append(dict(path=str(src),sha256=digest(src),snapshot=str(dest)))
     js(BASE/'source_manifest.json',versions)
     order=['PXD014525','PXD028601','PXD007058','PXD013210','PXD008707','PXD000759','PXD031171','PXD000138']
@@ -50,7 +64,7 @@ def initialize():
     js(BASE/'job_manifest.json',jobs)
     js(BASE/'manifest.json',dict(version='manuscript_rerun_v1',created_utc=now(),datasets=DATASETS,methods=METHODS,cells=len(DATASETS)*len(METHODS),jobs=len(jobs),
         input_version='manuscript_prepared_inputs',fresh_outputs_required=True,model_weights_changed=False,
-        truth_rules='T1/T2/T3 unchanged',serial=True,cpu_affinity=[0,1,2,3],threads=4,gpu='CPU_ONLY',
+        truth_rules='T1/T2/T3 unchanged',serial=True,cpu_affinity='first_four_available',threads=4,gpu='CPU_ONLY',
         resource_sampling_seconds=1,external_process_discovery_seconds=10,shared_host=True,
         cache='fresh generated outputs/references; immutable model files; OS page cache warm/uncontrolled',
         timing='canonical input to preparation, prediction/reference, native scoring, parsing; evaluation excluded; upstream dependencies included per invocation',
@@ -214,7 +228,9 @@ def main():
             proc=psutil.Process(a.wait_pid)
             while proc.is_running() and proc.status()!=psutil.STATUS_ZOMBIE:time.sleep(5)
         except psutil.NoSuchProcess:pass
-    os.sched_setaffinity(0,[0,1,2,3])
+    if hasattr(os,'sched_getaffinity'):
+        available=sorted(os.sched_getaffinity(0))
+        os.sched_setaffinity(0,available[:4])
     # Fail closed when the source contract changes during the new campaign.
     def check_sources():
         for r in json.loads((BASE/'source_manifest.json').read_text()):

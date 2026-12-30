@@ -59,19 +59,37 @@ run_u2os() {
   bash adapters/prosit_ptm/run_pxd023665.sh
 }
 
+evaluate_primary() {
+  local prepared="$PHOSLOC_DATA/results/nine_method_benchmark/manuscript_prepared_inputs"
+  if [[ ! -s "$prepared/PXD000138/evaluation_cohort.tsv" || ! -s "$prepared/PXD031171/evaluation_cohort.tsv" ]]; then
+    python pipelines/prepare_data/assemble_localization_inputs.py
+  fi
+  python adapters/prosit_ptm/evaluate_paper_localization.py \
+    --benchmark-psm "$prepared/PXD000138/evaluation_cohort.tsv" \
+    --localized-psms "$PHOSLOC_DATA/results/PXD000138/paper_localization_v1/full_96_runs/output/results/percolator/localize_phospho/rescore.percolator_with_prob.psms.txt" \
+    --output-dir "$PHOSLOC_DATA/results/PXD000138/paper_localization_v1/full_96_runs/evaluation"
+
+  python adapters/prosit_ptm/evaluate_paper_localization.py \
+    --benchmark-psm "$prepared/PXD031171/evaluation_cohort.tsv" \
+    --localized-psms "$PHOSLOC_DATA/results/PXD031171/paper_localization_v1/main_3_runs_unfiltered/output/results/percolator/localize_phospho/rescore.percolator_with_prob.psms.txt" \
+    --output-dir "$PHOSLOC_DATA/results/PXD031171/paper_localization_v1/main_3_runs_unfiltered/evaluation"
+}
+
 case "$stage" in
   prepare) prepare_primary ;;
   primary) run_primary ;;
   additional) run_additional ;;
   u2os) run_u2os ;;
+  evaluate) evaluate_primary ;;
   all)
     prepare_primary
     run_primary
+    evaluate_primary
     run_additional
     run_u2os
     ;;
   *)
-    echo "usage: bash scripts/run_prosit/run.sh prepare|primary|additional|u2os|all" >&2
+    echo "usage: bash scripts/run_prosit/run.sh prepare|primary|additional|u2os|evaluate|all" >&2
     exit 2
     ;;
 esac

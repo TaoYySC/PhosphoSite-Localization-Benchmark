@@ -22,12 +22,16 @@ case "$stage" in
     done
 
     bash pipelines/prepare_data/pxd023665/preprocess_all.sh
+
+    python pipelines/prepare_data/assemble_localization_inputs.py
     ;;
   localize)
+    python pipelines/prepare_data/assemble_localization_inputs.py
     python pipelines/run_localizers/run_unified_rerun.py
     bash pipelines/run_localizers/run_nine_tools.sh
     ;;
   merge)
+    python pipelines/localization_benchmark/assemble_nine_method_tables.py
     python pipelines/localization_benchmark/merge_prosit_ptm.py
     python pipelines/localization_benchmark/recompute_strict_accuracy.py
     ;;

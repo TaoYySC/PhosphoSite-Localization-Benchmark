@@ -28,6 +28,7 @@ reads the frozen copies.
 Recompute the merged tables, then redraw:
 
 ```bash
+python pipelines/localization_benchmark/assemble_nine_method_tables.py
 python pipelines/localization_benchmark/merge_prosit_ptm.py
 python pipelines/localization_benchmark/recompute_strict_accuracy.py
 bash manuscript/localization_benchmark/run.sh

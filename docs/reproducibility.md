@@ -52,6 +52,7 @@ This stage:
 3. Converts and preprocesses PXD031171, then builds the shared candidate package.
 4. Runs the Phase 0-6 preprocess for the six additional reference datasets.
 5. Preprocesses the U2OS biological dataset.
+6. Assembles the localization input tables from the current preprocess products.
 
 ## 3. Run the nine native localization methods
 
@@ -59,7 +60,7 @@ This stage:
 bash scripts/run_benchmark/run.sh localize
 ```
 
-This runs PhosphoRS, AScorePro, PTMProphet, LuciPHOr2, MaxQuant, DeepFLR, DeepMS2-phospho, DeepRescore2 and PhosSight on the manuscript datasets, including the U2OS cohort.
+This first rebuilds the localization input tables if needed, then runs PhosphoRS, AScorePro, PTMProphet, LuciPHOr2, MaxQuant, DeepFLR, DeepMS2-phospho, DeepRescore2 and PhosSight on the manuscript datasets, including the U2OS cohort. The localization runner reads the assembled inputs under `results/nine_method_benchmark/manuscript_prepared_inputs/`.
 
 ## 4. Run Prosit-PTM independently
 
@@ -67,7 +68,7 @@ This runs PhosphoRS, AScorePro, PTMProphet, LuciPHOr2, MaxQuant, DeepFLR, DeepMS
 bash scripts/run_prosit/run.sh all
 ```
 
-This stages and runs the paper-native Oktoberfest/Prosit-22PTM protocol for the two primary datasets, the six additional datasets and U2OS. The run needs the `oktoberfest-benchmark` environment. Figure 1 uses `loc_prob`; candidate reranking uses Percolator localization scores from the same runs.
+This stages and runs the paper-native Oktoberfest/Prosit-22PTM protocol for the two primary datasets, the six additional datasets and U2OS. After the two primary runs finish, the same entry evaluates the fixed localization cohort and writes `evaluation/fixed_cohort_localization.tsv`. The run needs the `oktoberfest-benchmark` environment. Figure 1 uses `loc_prob`; candidate reranking uses Percolator localization scores from the same runs.
 
 ## 5. Merge the ten method results
 
@@ -77,7 +78,7 @@ This stages and runs the paper-native Oktoberfest/Prosit-22PTM protocol for the 
 bash scripts/run_benchmark/run.sh merge
 ```
 
-This merges Prosit-PTM into the localization tables and recomputes strict unique-top accuracy, coverage and related Figure 1 tables. Diagnostic expansion and later evaluation stages read these merged tables and do not repeat the merge.
+This first assembles the nine-method `ten_dataset_v2` tables from the manuscript localization runs, then merges Prosit-PTM into the localization tables and recomputes strict unique-top accuracy, coverage and related Figure 1 tables. Diagnostic expansion and later evaluation stages read these merged tables and do not repeat the merge.
 
 A localization call is correct only when the unique top candidate matches the reference site. Tied calls stay in the denominator and count as incorrect.
 
@@ -97,7 +98,7 @@ This rebuilds theoretical fragment features, full spectral evidence, unique-top 
 bash scripts/run_evaluation/run.sh
 ```
 
-This refits the integration models, runs the ablation models, extracts Prosit candidate scores, evaluates the ten methods on the additional datasets with within-dataset fivefold family cross-validation, summarizes G2/G3, counts U2OS protein sites and computes the paired family statistics.
+This refits the integration models, runs the ablation models, extracts Prosit candidate scores, evaluates the ten methods on the additional datasets with within-dataset fivefold family cross-validation, summarizes G2/G3, counts U2OS protein sites, converts those counts into the Figure 5D summary table and computes the paired family statistics.
 
 ## 10. Generate the manuscript figures
 

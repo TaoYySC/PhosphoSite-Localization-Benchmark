@@ -35,6 +35,7 @@ python adapters/prosit_ptm/extract_scores.py
 python pipelines/external_evaluation/validation/evaluate_external.py
 python pipelines/external_evaluation/validation/analyze_external_groups.py
 python pipelines/external_evaluation/u2os/nine_tools_tpe.py
+python pipelines/external_evaluation/u2os/summarize_native_rule_tpe.py
 python pipelines/external_evaluation/prosit_22ptm.py
 python pipelines/statistics/paired_statistics.py
 bash manuscript/external_evaluation/run.sh

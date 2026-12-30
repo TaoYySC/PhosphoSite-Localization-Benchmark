@@ -109,10 +109,10 @@ python pipelines/figures/run_all.py
 The ordered stages are:
 
 1. Data and third-party tool download
-2. Data preprocessing
+2. Data preprocessing and localization-input assembly
 3. Nine native localization methods
-4. Independent Prosit-PTM run
-5. Merge of the ten method results
+4. Independent Prosit-PTM run and fixed-cohort evaluation
+5. Nine-method table assembly and merge of the ten method results
 6. Original localization performance
 7. Diagnostic information analysis and expansion
 8. Model training and candidate reranking
